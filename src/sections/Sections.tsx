@@ -1,6 +1,7 @@
 import { type Ref, useEffect, useState } from 'react'
+import { openPhoto, Photo } from '../Foto.tsx'
 import { ownMusic } from '../music.ts'
-import { wedding } from '../wedding.ts'
+import { storyPhoto, wedding } from '../wedding.ts'
 
 export function Hero({ titleRef }: { titleRef: Ref<HTMLHeadingElement> }) {
   const [a, b] = wedding.couple.short
@@ -17,20 +18,28 @@ export function Hero({ titleRef }: { titleRef: Ref<HTMLHeadingElement> }) {
 }
 
 export function Couple() {
+  // Bagian sebelum koma pertama menjadi pembuka yang besar
+  const cut = wedding.invitation.indexOf(',') + 1
+  const [lead, rest] = [wedding.invitation.slice(0, cut), wedding.invitation.slice(cut).trim()]
   return (
-    <section id="mempelai" data-stop data-nav="mempelai" tabIndex={-1} aria-label="Mempelai" className="flex min-h-svh flex-col items-center justify-center gap-8 px-5 py-28 md:gap-10">
-      <p data-muncul className="kaca max-w-xl rounded-3xl px-6 py-4 text-center text-lg leading-relaxed sm:text-xl">{wedding.invitation}</p>
-      <div className="grid w-full max-w-md gap-8 md:max-w-3xl md:grid-cols-2">
+    <section id="mempelai" data-stop data-nav="mempelai" tabIndex={-1} aria-label="Mempelai" className="flex min-h-svh flex-col items-center justify-center gap-10 overflow-x-clip px-5 py-28 md:landscape:gap-7 md:landscape:pt-8 md:landscape:pb-22">
+      <p data-muncul className="awan max-w-xl">
+        <span className="block font-swash text-[clamp(2.3rem,min(1.7rem+2.6vw,6.2svh),3.6rem)] leading-[1.05] text-kamboja">{lead}</span>
+        <span className="mt-3 block text-[clamp(1.15rem,1.05rem+0.5vw,1.4rem)] leading-relaxed font-medium">{rest}</span>
+      </p>
+      <div className="grid w-full max-w-md gap-8 md:max-w-3xl md:grid-cols-2 md:landscape:max-w-[clamp(32rem,72svh,48rem)]">
         {wedding.couple.people.map((p) => (
           <article key={p.name} className="gapura-wadah">
-            <div data-muncul className={`gapura kaca flex h-full flex-col items-center pb-9 text-center ${p.photo ? 'px-[0.6rem] pt-[0.6rem]' : 'px-6'}`}>
+            <div data-muncul className="flex flex-col items-center">
               {p.photo ? (
-                <img src={p.photo} alt={p.name} loading="lazy" className="gapura-foto" />
+                <Photo src={p.photo} alt={`Foto ${p.name}`} className="gapura-foto" />
               ) : (
-                <span aria-hidden className="mt-10 font-swash text-[7.5rem] leading-[0.95] text-kamboja">{p.name[0]}</span>
+                <div aria-hidden className="gapura-foto kaca grid place-items-center font-swash text-[7.5rem] text-kamboja">{p.name[0]}</div>
               )}
-              <h2 className="mt-6 font-display text-[clamp(2rem,1.6rem+1.6vw,2.75rem)] leading-[1.08]">{p.name}</h2>
-              <p className="mt-4 leading-relaxed">{p.role}<br />{p.parents}</p>
+              <div className="awan awan-nama mt-5">
+                <h2 className="font-swash text-[clamp(2.3rem,min(1.7rem+2vw,6.2svh),3.2rem)] leading-[1.05] text-kamboja">{p.name}</h2>
+                <p className="mt-2 leading-relaxed font-medium">{p.role}<span className="mx-auto block max-w-52 text-balance">{p.parents}</span></p>
+              </div>
             </div>
           </article>
         ))}
@@ -49,22 +58,19 @@ export function Story({ flat }: { flat: boolean }) {
           data-stop
           data-nav="cerita"
           tabIndex={-1}
-          className={`flex min-h-[115svh] items-end justify-center px-5 pb-[19svh] landscape:items-center landscape:px-[6vw] landscape:pb-0 ${i % 2 ? 'landscape:justify-end' : 'landscape:justify-start'}`}
+          className={`flex min-h-[115svh] overflow-x-clip items-end justify-center px-5 pb-[19svh] landscape:items-center landscape:px-[6vw] landscape:pb-0 ${i % 2 ? 'landscape:justify-end' : 'landscape:justify-start'}`}
         >
-          <div data-muncul className="w-full max-w-md kaca rounded-3xl p-6 sm:p-8 landscape:w-[42vw]">
-            {flat && <StoryImage index={i} src={s.photo} alt={s.title} />}
-            <p className="font-semibold text-kamboja">{s.when}</p>
-            <h2 className="mt-1 font-display text-[clamp(1.75rem,1.4rem+1.6vw,2.75rem)] leading-[1.1]">{s.title}</h2>
-            <p className="mt-3 text-base leading-relaxed sm:text-lg">{s.text}</p>
+          <div data-muncul className="awan awan-tebal w-full max-w-md landscape:w-[38vw]">
+            {flat && <Photo src={storyPhoto(i)} alt={s.title} className="mb-5 max-h-[45svh] w-full rounded-2xl" />}
+            <p className="font-semibold">{s.when}</p>
+            <h2 className="mt-1 font-swash text-[clamp(2.1rem,1.6rem+2vw,3.4rem)] leading-[1.05] text-kamboja">{s.title}</h2>
+            <p className="mt-3 text-[clamp(1.1rem,1.05rem+0.4vw,1.3rem)] leading-relaxed font-medium">{s.text}</p>
+            {!flat && <button type="button" onClick={() => openPhoto({ src: storyPhoto(i), alt: s.title })} aria-label={`Lihat foto: ${s.title}`} className="mt-1 min-h-11 cursor-pointer font-semibold text-kamboja underline decoration-1 underline-offset-4">Lihat foto</button>}
           </div>
         </article>
       ))}
     </section>
   )
-}
-
-function StoryImage({ index, src, alt }: { index: number; src: string; alt: string }) {
-  return <img src={src || `/aset/foto-${(index % 3) + 1}.webp`} alt={alt} className="mb-5 max-h-[45svh] w-full rounded-2xl object-cover" />
 }
 
 const calendarUrl = (e: (typeof wedding.events)[number]) => {
@@ -157,7 +163,7 @@ function QrisCard() {
   return (
     <li data-muncul className="kaca-malam flex flex-col items-center rounded-3xl p-6 md:row-span-2">
       <h3 className="text-xl font-bold tracking-[0.12em]">QRIS</h3>
-      <img src={image} alt={`Kode QRIS ${holder}`} loading="lazy" width="800" height="800" className="mt-3 w-full max-w-60 rounded-2xl bg-white md:landscape:max-w-52" />
+      <Photo src={image} alt={`Kode QRIS ${holder}`} className="mt-3 aspect-square w-full max-w-60 rounded-2xl bg-white md:landscape:max-w-52" />
       <p className="mt-3 font-semibold">{holder}</p>
       <p className="mt-1 mb-4 leading-relaxed">Pindai dari aplikasi bank atau dompet digital, atau simpan gambarnya lalu unggah di sana.</p>
       <a href={image} download className="tombol tombol-lentera mt-auto w-full">Simpan gambar QRIS</a>

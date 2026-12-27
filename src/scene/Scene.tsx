@@ -13,9 +13,9 @@ import { FallingPetals, Lanterns, Rings, StoryFrames } from './Details.tsx'
 import { Envelope } from './Envelope.tsx'
 import type { Species } from './flowers.ts'
 import { preloadAssets, useAllAssets } from './assets.ts'
-import { wedding } from '../wedding.ts'
+import { storyPhoto, wedding } from '../wedding.ts'
 
-const photos = wedding.story.map((s, i) => s.photo || `/aset/foto-${(i % 3) + 1}.webp`)
+const photos = wedding.story.map((_, i) => storyPhoto(i))
 preloadAssets(photos)
 
 // half: setengah lebar objek yang harus muat di layar, look: tinggi titik pandang
@@ -37,6 +37,7 @@ function CameraRig({ still }: { still: boolean }) {
   const aspect = size.width / size.height
   const portrait = aspect < 1
   const look = useRef(new Vector3())
+  const cruise = useRef({ mix: 0, width: 0, pos: new Vector3(), look: new Vector3() })
 
   const shots = useMemo(() => {
     const fov = portrait ? 58 : 46
@@ -64,13 +65,35 @@ function CameraRig({ still }: { still: boolean }) {
 
   useFrame(({ clock, pointer }, dt) => {
     // Dengan "kurangi gerakan", kamera berpindah langsung antarperhentian
-    journey.p = still ? Math.round(journey.target) : glide(journey.p, journey.target, Math.min(dt, 0.1))
+    const go = journey.travel
+    journey.p = still ? Math.round(journey.target) : go ? journey.target : glide(journey.p, journey.target, Math.min(dt, 0.1))
     foliageUniforms.uWind.value = still ? 0 : clock.elapsedTime
     const i = Math.min(Math.floor(journey.p), stops.length - 2)
     const f = MathUtils.smootherstep(journey.p - i, 0, 1)
     const [a, b] = [shots.list[i], shots.list[i + 1]]
     camera.position.lerpVectors(a.pos, b.pos, f)
     look.current.lerpVectors(a.look, b.look, f)
+    // Perjalanan otomatis: lintasan dirata-rata dengan titik di depan dan belakang, jadi melaju mulus
+    const c = cruise.current
+    if (go) {
+      const [d0, d1] = [Math.abs(journey.p - go.from), Math.abs(go.to - journey.p)]
+      c.width = Math.min(0.75, d0, d1)
+      c.mix = Math.max(c.mix, Math.min(1, d0 / 0.35))
+    } else c.mix = c.mix < 0.002 ? 0 : MathUtils.damp(c.mix, 0, 5, dt)
+    if (c.mix > 0) {
+      c.pos.set(0, 0, 0)
+      c.look.set(0, 0, 0)
+      for (let k = -3; k <= 3; k++) {
+        const q = MathUtils.clamp(journey.p + (k / 3) * c.width, 0, stops.length - 1)
+        const n = Math.min(Math.floor(q), stops.length - 2)
+        const [s0, s1] = [shots.list[n], shots.list[n + 1]]
+        const w = (q - n) / 7
+        c.pos.addScaledVector(s0.pos, 1 / 7 - w).addScaledVector(s1.pos, w)
+        c.look.addScaledVector(s0.look, 1 / 7 - w).addScaledVector(s1.look, w)
+      }
+      camera.position.lerp(c.pos, c.mix)
+      look.current.lerp(c.look, c.mix)
+    }
     camera.position.z += (1 - journey.enter) * 6
     if (!still && !portrait) {
       camera.position.x += pointer.x * 0.22
@@ -157,6 +180,11 @@ function World({ guest, quality, still, onReady, onProgress }: { guest: string; 
       }
       await compiled
       if (!live) return
+      // Gambar semuanya sekali di balik pemuat, supaya bagian yang jauh tidak tersendat saat pertama terlihat
+      const restore: [Object3D, boolean, boolean][] = []
+      scene.traverse((o) => { restore.push([o, o.visible, o.frustumCulled]); o.visible = true; o.frustumCulled = false })
+      gl.render(scene, camera)
+      restore.forEach(([o, visible, culled]) => { o.visible = visible; o.frustumCulled = culled })
       setHold(false)
       await frame()
       await frame()

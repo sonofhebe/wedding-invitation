@@ -19,7 +19,7 @@ karya Pachelbel (bebas hak cipta) dari `src/music.ts`. Gambar pratinjau WhatsApp
     https://alamat-undangan/?to=Bapak%20Ahmad%20%26%20Keluarga
 
 Tanda `&` di dalam nama harus ditulis `%26`. Kualitas 3D dipilih otomatis; untuk mencoba manual
-tambahkan `&kualitas=ringan`, `sedang`, `tinggi`, atau `tanpa3d`.
+tambahkan `&kualitas=` dengan angka `0` (tanpa 3D), `1` (ringan), `2` (sedang), atau `3` (tinggi).
 
 ## Data tamu
 
@@ -39,7 +39,7 @@ diperlukan untuk mengolah ulang dengan `npm run aset`.
 ## Foto
 
 Foto contoh di `public/foto/` berasal dari Unsplash ([Unsplash License](https://unsplash.com/license)):
-mempelai oleh [Galuh hari setiawan](https://unsplash.com/@kosafoto), kopi oleh [Marcos Paulo Prado](https://unsplash.com/@marcospradobr),
+mempelai oleh [Bibek Thakuri](https://unsplash.com/@bibekthakuri) dan [Rizky Motion](https://unsplash.com/@rizky_motion), kopi oleh [Marcos Paulo Prado](https://unsplash.com/@marcospradobr),
 gunung oleh [Fahrul Razi](https://unsplash.com/@mfrazi), cincin oleh [Daniel Gutko](https://unsplash.com/@whatsupitsdan).
 Kode QRIS-nya hanya contoh dan tidak bisa dipakai membayar.
 

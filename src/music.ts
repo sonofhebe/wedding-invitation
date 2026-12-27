@@ -223,7 +223,7 @@ export async function render(seconds: number) {
 export function play() {
   if (file) {
     audio ??= Object.assign(new Audio(file), { loop: true, volume: 0.7 })
-    return audio.play().catch(() => {})
+    return audio.play().then(() => true, () => false)
   }
   ctx ??= new AudioContext()
   band ??= assemble(ctx)
@@ -233,6 +233,7 @@ export function play() {
   clearInterval(timer)
   timer = window.setInterval(tick, 300)
   void c.resume()
+  return Promise.resolve(c.state === 'running')
 }
 
 export function pause() {

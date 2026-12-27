@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useRef } from 'react'
-import { useFrame, useLoader, useThree } from '@react-three/fiber'
+import { type ThreeEvent, useFrame, useLoader, useThree } from '@react-three/fiber'
+import { openPhoto } from '../Foto.tsx'
 import {
   AdditiveBlending, BufferAttribute, BufferGeometry, Color, DoubleSide, type Group, type InstancedMesh, LatheGeometry,
   MathUtils, MeshBasicMaterial, Object3D, PMREMGenerator, type Points, ShaderMaterial, SRGBColorSpace, TextureLoader, Vector2,
 } from 'three'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
-import { wedding } from '../wedding.ts'
+import { storyPhoto, wedding } from '../wedding.ts'
 import { journey, light, pathX, type Quality, seeded, stops, stopZ, storyX } from './journey.ts'
 import { useTextures } from './assets.ts'
 import { Arch } from './Garden.tsx'
@@ -156,13 +157,17 @@ export function StoryFrames({ quality }: { quality: Quality }) {
     return (
       <group key={i}>
         <Arch position={[x, 0, z]} half={1.25} height={3.45} count={[70, 110, 170][quality.detail]} seed={40 + i} kinds={frameKinds[i % 3]} quality={quality} />
-        <Frame position={[x, 3.05, z]} src={s.photo || `/aset/foto-${(i % 3) + 1}.webp`} index={i} />
+        <Frame position={[x, 3.05, z]} src={storyPhoto(i)} alt={s.title} index={i} />
       </group>
     )
   })
 }
 
-function Frame({ position, src, index }: { position: [number, number, number]; src: string; index: number }) {
+/** Tekanan di kartu, menu, atau jendela foto bukan untuk bingkai di belakangnya. */
+const onGarden = (e: ThreeEvent<MouseEvent | PointerEvent>) =>
+  journey.enter > 0.95 && e.distance < 16 && !(e.nativeEvent.target as Element).closest?.('.kaca, .kaca-malam, .awan, nav, button, a, dialog')
+
+function Frame({ position, src, alt, index }: { position: [number, number, number]; src: string; alt: string; index: number }) {
   const swing = useRef<Group>(null)
   const photo = useLoader(TextureLoader, src)
   const { kayu } = useTextures(['kayu'])
@@ -182,7 +187,17 @@ function Frame({ position, src, index }: { position: [number, number, number]; s
   })
   const wood = <meshStandardMaterial map={kayu} color="#d8b79a" roughness={0.6} />
   return (
-    <group ref={swing} position={position}>
+    <group
+      ref={swing}
+      position={position}
+      onClick={(e) => {
+        if (e.delta > 8 || !swing.current!.visible || !onGarden(e)) return
+        e.stopPropagation()
+        openPhoto({ src, alt })
+      }}
+      onPointerMove={(e) => { document.body.style.cursor = swing.current!.visible && onGarden(e) ? 'zoom-in' : '' }}
+      onPointerOut={() => { document.body.style.cursor = '' }}
+    >
       {[-0.5, 0.5].map((x) => (
         <mesh key={x} position={[x, -0.18, 0]}>
           <cylinderGeometry args={[0.009, 0.009, 0.62, 6]} />

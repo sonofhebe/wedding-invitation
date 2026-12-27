@@ -4,6 +4,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { journey } from './state.ts'
 import { wedding } from './wedding.ts'
 import { Nav } from './Nav.tsx'
+import { PhotoViewer } from './Foto.tsx'
 import { Loader } from './Loader.tsx'
 import * as music from './music.ts'
 import { Closing, Couple, Event, Gifts, Hero, Story } from './sections/Sections.tsx'
@@ -16,7 +17,7 @@ ScrollTrigger.clearScrollMemory('manual')
 const Scene = lazy(() => import('./scene/Scene.tsx'))
 
 const hasWebGL = () => {
-  if (new URLSearchParams(location.search).get('kualitas') === 'tanpa3d') return false
+  if (new URLSearchParams(location.search).get('kualitas') === '0') return false
   try {
     return !!document.createElement('canvas').getContext('webgl2')
   } catch {
@@ -63,6 +64,7 @@ export function App() {
   const [opened, setOpened] = useState(false)
   const [covered, setCovered] = useState(true)
   const [playing, setPlaying] = useState(false)
+  const [blocked, setBlocked] = useState(false)
   const main = useRef<HTMLElement>(null)
   const cover = useRef<HTMLDivElement>(null)
   const heroTitle = useRef<HTMLHeadingElement>(null)
@@ -84,7 +86,7 @@ export function App() {
   }, [covered, webgl])
 
   useEffect(() => {
-    const update = () => void (journey.target = readScroll())
+    const update = () => { if (!journey.travel) journey.target = readScroll() }
     update()
     addEventListener('scroll', update, { passive: true })
     addEventListener('resize', update)
@@ -104,8 +106,41 @@ export function App() {
     if (asked) return
     setAsked(true)
     setPlaying(true)
-    void music.play() // harus di dalam klik, kalau tidak peramban memblokir suara
+    void music.play().then((ok) => setBlocked(!ok))
   }
+
+  // Menggulir belum dianggap izin memutar suara oleh peramban, jadi musik menyusul di sentuhan pertama
+  useEffect(() => {
+    if (!blocked || !playing) return
+    const events = ['pointerup', 'touchend', 'keydown'] as const
+    const retry = (e: Event) => {
+      if ((e.target as Element).closest?.('.navbar-musik')) return // tombol musik mengurus dirinya sendiri
+      void music.play().then((ok) => ok && setBlocked(false))
+    }
+    events.forEach((n) => addEventListener(n, retry))
+    return () => events.forEach((n) => removeEventListener(n, retry))
+  }, [blocked, playing])
+
+  // Menggulir, menggeser ke atas, atau menekan panah bawah juga membuka amplop
+  const canOpen = covered && !asked && (ready || !webgl)
+  useEffect(() => {
+    if (!canOpen) return
+    let y = 0
+    const wheel = (e: WheelEvent) => { if (!e.ctrlKey && e.deltaY > 0) open() }
+    const start = (e: TouchEvent) => { y = e.touches[0].clientY }
+    const move = (e: TouchEvent) => { if (e.touches.length === 1 && y - e.touches[0].clientY > 24) open() }
+    const key = (e: KeyboardEvent) => { if (['ArrowDown', 'PageDown', 'End'].includes(e.key)) open() }
+    addEventListener('wheel', wheel, { passive: true })
+    addEventListener('touchstart', start, { passive: true })
+    addEventListener('touchmove', move, { passive: true })
+    addEventListener('keydown', key)
+    return () => {
+      removeEventListener('wheel', wheel)
+      removeEventListener('touchstart', start)
+      removeEventListener('touchmove', move)
+      removeEventListener('keydown', key)
+    }
+  }, [canOpen])
 
   // Amplop baru dibuka setelah semua isi taman siap
   useEffect(() => {
@@ -146,9 +181,12 @@ export function App() {
   }, [covered, still])
 
   const toggleMusic = () => {
-    if (playing) music.pause()
-    else void music.play()
-    setPlaying(!playing)
+    if (playing && !blocked) {
+      music.pause()
+      return setPlaying(false)
+    }
+    setPlaying(true)
+    void music.play().then((ok) => setBlocked(!ok))
   }
 
   const onReady = useCallback(() => setReady(true), [])
@@ -183,8 +221,10 @@ export function App() {
             <br />
             <span className="font-display text-4xl break-words">{guest || 'Tamu undangan'}</span>
           </p>
-          <button type="button" className="tombol tombol-utama min-w-56 shrink-0 text-lg" onClick={open} disabled={asked}>
-            Buka undangan
+          <button type="button" className="ajakan kaca" onClick={open} disabled={asked}>
+            <svg viewBox="0 0 24 12" className="h-3 w-6" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="m5 9 7-6 7 6" /></svg>
+            <span className="hidden pointer-coarse:inline">Geser ke atas untuk membuka</span>
+            <span className="pointer-coarse:hidden">Gulir untuk membuka</span>
           </button>
         </div>
       )}
@@ -199,7 +239,8 @@ export function App() {
         <Closing />
       </main>
 
-      {!covered && <Nav still={still} playing={playing} onMusic={toggleMusic} />}
+      {!covered && <Nav still={still} playing={playing && !blocked} onMusic={toggleMusic} />}
+      <PhotoViewer />
     </>
   )
 }

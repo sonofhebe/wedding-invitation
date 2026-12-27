@@ -41,8 +41,10 @@
   /* Kartu berbentuk gapura: puncaknya lengkung seperti gapura bunga di taman */
   .gapura { border-radius: 50cqw 50cqw 1.75rem 1.75rem; }
   .gapura-foto {
-    @apply aspect-[5/6] w-full object-cover;
-    border-radius: calc(50cqw - 0.6rem) calc(50cqw - 0.6rem) 1.15rem 1.15rem;
+    @apply aspect-[5/6] w-full;
+    border: 0.45rem solid #fffaf7;
+    border-radius: 50cqw 50cqw 1.5rem 1.5rem;
+    box-shadow: 0 22px 44px -16px rgb(40 15 45 / 0.5);
   }
   .gapura-wadah { container-type: inline-size; }
 
@@ -72,6 +74,7 @@
   .navbar-menu {
     @apply relative flex min-h-12 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full text-[0.6875rem] leading-none font-semibold transition-colors duration-300 sm:min-h-11 sm:flex-row sm:gap-1.5 sm:px-3.5 sm:text-sm;
   }
+  @media (max-width: 350px) { .navbar-menu { font-size: 0.6rem; } }
   .navbar-penanda {
     @apply absolute inset-y-0 left-0 rounded-full opacity-0;
     transition: transform 0.5s cubic-bezier(0.3, 0.9, 0.3, 1), width 0.5s cubic-bezier(0.3, 0.9, 0.3, 1), opacity 0.3s, background-color 0.4s;
@@ -86,73 +89,56 @@
     transition: opacity 0.5s, visibility 0.5s;
   }
   .pemuat-selesai { opacity: 0; visibility: hidden; }
-  /* Dua cincin mendekat mengikuti kemajuan (--p) dan bertaut saat undangan siap */
-  .cincin {
-    --u: min(1rem, 4vw);
-    position: relative;
-    width: calc(var(--u) * 19);
-    height: calc(var(--u) * 10.5);
-    animation: cincin-ayun 5s ease-in-out infinite alternate;
-    transition: scale 0.5s cubic-bezier(0.3, 0, 0.6, 1);
-  }
-  .cincin::before {
-    content: '';
-    position: absolute;
-    inset: -30% 0;
-    background: radial-gradient(closest-side, rgb(255 214 130 / 0.75), transparent);
-    opacity: calc(0.15 + var(--p, 0) * 0.85);
-    transition: opacity 0.7s;
-  }
+  .cincin { width: 15rem; height: 12rem; overflow: hidden; background-size: 100% 100%; transition: scale 0.5s cubic-bezier(0.3, 0, 0.6, 1); }
+  .cincin img { width: 100%; max-width: none; height: 3200%; visibility: hidden; }
+  .cincin-jalan { background: none !important; }
+  .cincin-jalan img { visibility: visible; animation: cincin-putar 2.2s steps(31) infinite alternate; }
+  @keyframes cincin-putar { to { transform: translateY(-96.875%); } }
   .pemuat-selesai .cincin { scale: 1.25; }
-  .cincin-kiri, .cincin-kanan {
-    position: absolute;
-    top: 55%;
-    left: 50%;
-    width: var(--d);
-    height: var(--d);
-    margin: calc(var(--d) / -2);
-    transform: translateX(var(--x));
-    transition: transform 0.9s cubic-bezier(0.3, 0.9, 0.3, 1);
+  .pemuat-garis { width: 10rem; height: 3px; overflow: hidden; border-radius: 9px; background: rgb(147 15 71 / 0.16); }
+  .pemuat-garis::after {
+    content: '';
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, #c07a12, #f6c65a);
+    transform: translateX(calc(-100% + 100% * var(--p, 0)));
+    transition: transform 0.6s cubic-bezier(0.3, 0.9, 0.3, 1);
   }
-  .cincin-kiri { --d: calc(var(--u) * 8.2); --x: calc(var(--u) * (-5.2 + 2.9 * var(--p, 0))); }
-  .cincin-kanan { --d: calc(var(--u) * 7); --x: calc(var(--u) * (5.4 - 2.8 * var(--p, 0))); }
-  /* Setengah atas cincin kiri digambar lagi di depan, jadi keduanya benar-benar saling mengait */
-  .cincin-atas { clip-path: inset(-10% -10% 50% -10%); }
-  .cincin i, .cincin i::after {
-    position: absolute;
-    inset: 0;
-    border-radius: 50%;
-    -webkit-mask: radial-gradient(closest-side, transparent 80.5%, #000 81.5% 99%, transparent);
-    mask: radial-gradient(closest-side, transparent 80.5%, #000 81.5% 99%, transparent);
-  }
-  .cincin i::before {
+
+  /* Tulisan langsung di atas taman; awan lembut di belakangnya menjaga keterbacaan */
+  .awan { position: relative; isolation: isolate; text-align: center; text-shadow: 0 0 10px rgb(255 248 244 / 0.85); }
+  .awan::before {
     content: '';
     position: absolute;
-    inset: 0;
-    border-radius: 50%;
-    background: conic-gradient(#b8740f, #f7c95c 8%, #fff6d2 13%, #f3bd49 19%, #b06a0b 34%, #e9ad3b 46%, #fff0bd 53%, #eeb645 60%, #a8640a 76%, #e2a233 90%, #b8740f);
-    animation: cincin-kilau 5s linear infinite;
+    z-index: -1;
+    inset: -3.5rem -5rem;
+    background: radial-gradient(closest-side, rgb(255 246 242 / var(--awan, 0.86)), rgb(255 246 242 / calc(var(--awan, 0.86) - 0.12)) 55%, rgb(255 246 242 / 0));
+    pointer-events: none;
   }
-  .cincin-kanan i::before { animation-direction: reverse; animation-duration: 4s; }
-  .cincin i::after {
-    content: '';
-    background: radial-gradient(closest-side, transparent 80%, rgb(105 52 0 / 0.75) 81%, rgb(255 255 255 / 0.05) 85%, rgb(255 255 255 / 0.5) 90%, rgb(255 255 255 / 0) 94%, rgb(105 52 0 / 0.65) 99%);
+  .awan-tebal { --awan: 0.97; }
+  .awan-tebal::before { inset: -4.5rem -7rem; }
+  .awan-nama { --awan: 0.96; }
+  .awan-nama::before { inset: -1.25rem -5rem -2.75rem; }
+
+  /* Foto satu layar penuh */
+  .foto-terbuka { overflow: hidden; }
+  .foto-penuh {
+    @apply fixed inset-0 m-0 grid size-full max-h-none max-w-none cursor-zoom-out place-items-center p-4 sm:p-8;
+    background: rgb(12 12 40 / 0.86);
+    -webkit-backdrop-filter: blur(18px);
+    backdrop-filter: blur(18px);
+    animation: foto-latar 0.25s ease-out;
   }
-  .cincin-kanan svg { position: absolute; left: 50%; bottom: 95%; width: 31%; translate: -50% 0; filter: drop-shadow(0 2px 3px rgb(90 50 20 / 0.35)); }
-  .cincin-kanan b {
-    position: absolute;
-    left: 58%;
-    top: -22%;
-    width: 34%;
-    aspect-ratio: 1;
-    background: #fff;
-    clip-path: polygon(50% 0, 55% 45%, 100% 50%, 55% 55%, 50% 100%, 45% 55%, 0 50%, 45% 45%);
-    translate: -50% -50%;
-    animation: cincin-kerlip 1.8s ease-in-out infinite;
-  }
-  @keyframes cincin-kilau { to { transform: rotate(360deg); } }
-  @keyframes cincin-ayun { from { transform: perspective(30rem) rotateY(-24deg) rotateX(8deg); } to { transform: perspective(30rem) rotateY(24deg) rotateX(-4deg); } }
-  @keyframes cincin-kerlip { 0%, 100% { transform: scale(0.15) rotate(0); opacity: 0; } 50% { transform: scale(1) rotate(45deg); opacity: 1; } }
+  .foto-penuh img { width: auto; height: auto; max-width: 100%; max-height: calc(100dvh - 2rem); min-height: min(82dvh, 115vw); border-radius: 0.75rem; object-fit: contain; animation: foto-muncul 0.35s cubic-bezier(0.2, 0.9, 0.3, 1); }
+  .foto-tutup { @apply fixed grid size-12 cursor-pointer place-items-center rounded-full bg-malam/70 text-white ring-1 ring-white/40; top: max(1rem, env(safe-area-inset-top)); right: 1rem; }
+  @keyframes foto-latar { from { opacity: 0; } }
+  @keyframes foto-muncul { from { opacity: 0; transform: scale(0.92); } }
+
+  /* Ajakan membuka undangan */
+  .ajakan { @apply inline-flex min-h-14 shrink-0 cursor-pointer flex-col items-center justify-center rounded-full px-7 py-2.5 text-lg font-semibold disabled:opacity-60; }
+  .ajakan svg { animation: ajakan-naik 1.5s ease-in-out infinite; }
+  @keyframes ajakan-naik { 0%, 100% { transform: translateY(3px); opacity: 0.55; } 50% { transform: translateY(-3px); opacity: 1; } }
 
   /* Cahaya pagi di sekitar nama, supaya terbaca di depan pohon */
   .nama-pagi { text-shadow: 0 0 3px rgb(255 248 244 / 0.75), 0 0 18px rgb(255 248 244 / 0.75), 0 0 44px rgb(255 248 244 / 0.7); }
@@ -183,7 +169,7 @@
 }
 
 /* Merah muda yang sedikit lebih tua supaya tetap kontras di atas kaca */
-.kaca .text-kamboja, .kaca.text-kamboja { color: #930f47; }
+.kaca .text-kamboja, .kaca.text-kamboja, .awan .text-kamboja { color: #930f47; }
 
 @media (prefers-reduced-transparency: reduce) {
   .kaca { background: var(--color-kelopak); }

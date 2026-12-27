@@ -1,5 +1,6 @@
 import { type MouseEvent, type ReactNode, useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
+import { journey } from './state.ts'
 import { wedding } from './wedding.ts'
 
 const items = [
@@ -9,6 +10,19 @@ const items = [
   { id: 'kehadiran', label: 'Hadir', icon: <><path d="M8 4h8l2 9.5a6 6 0 0 1-12 0z" /><path d="M12 20v1.5M12 10c1.5 1.6 1.5 4 0 4.5-1.5-.5-1.5-2.9 0-4.5z" /></> },
   { id: 'kado', label: 'Kado', icon: <><rect x="4.5" y="11" width="15" height="9" rx="1.5" /><path d="M3.5 7.5h17V11h-17zM12 7.5V20M12 7.5C10 3 6 4 8 7.5M12 7.5C14 3 18 4 16 7.5" /></> },
 ].filter((i) => i.id !== 'kado' || wedding.gifts.length > 0)
+
+/** Posisi perjalanan untuk tiap posisi scroll, dihitung dari titik tengah semua bagian. */
+function stopMap() {
+  const mids = Array.from(document.querySelectorAll<HTMLElement>('[data-stop]'), (el) => {
+    const r = el.getBoundingClientRect()
+    return scrollY + r.top + r.height / 2
+  })
+  return (y: number) => {
+    const mid = y + innerHeight / 2
+    const i = Math.min(mids.length - 2, Math.max(0, mids.findIndex((m) => m > mid) - 1))
+    return i + Math.min(1, Math.max(0, (mid - mids[i]) / (mids[i + 1] - mids[i])))
+  }
+}
 
 const sectionOf = (id: string) => document.querySelector<HTMLElement>(`[data-nav="${id}"]`)
 
@@ -32,7 +46,12 @@ export function Nav({ still, playing, onMusic }: { still: boolean; playing: bool
       const next = currentSection()
       setAt((v) => (v.id === next.id && v.night === next.night ? v : next))
     }
-    const stop = () => void travel.current?.kill()
+    const stop = () => {
+      if (!journey.travel) return
+      travel.current?.kill()
+      journey.travel = null
+      dispatchEvent(new Event('scroll'))
+    }
     update()
     addEventListener('scroll', update, { passive: true })
     // Begitu pengunjung menggulir sendiri, perjalanan otomatis berhenti
@@ -75,11 +94,26 @@ export function Nav({ still, playing, onMusic }: { still: boolean; playing: bool
       return arrive()
     }
     // Berjalan menyusuri taman, bukan melompat: makin jauh makin lama
-    const pos = { y: scrollY }
-    const screens = Math.abs(to - scrollY) / innerHeight
+    const from = scrollY
+    const pos = { y: from }
+    const screens = Math.abs(to - from) / innerHeight
+    const at = stopMap()
+    const p0 = journey.p
+    const p1 = [...document.querySelectorAll('[data-stop]')].indexOf(el)
+    const [d0, d1] = [p0 - at(from), p1 - at(to)]
+    journey.travel = { from: p0, to: p1 }
     travel.current = gsap.to(pos, {
-      y: to, duration: Math.min(4, 0.9 + screens * 0.4), ease: 'sine.inOut',
-      onUpdate: () => window.scrollTo({ top: pos.y, behavior: 'instant' }), onComplete: arrive,
+      y: to, duration: Math.min(1.5, 0.7 + screens * 0.12), ease: 'sine.inOut',
+      onUpdate: () => {
+        const f = to === from ? 1 : (pos.y - from) / (to - from)
+        journey.target = at(pos.y) + d0 + (d1 - d0) * f
+        window.scrollTo({ top: pos.y, behavior: 'instant' })
+      },
+      onComplete: () => {
+        journey.target = p1
+        journey.travel = null
+        arrive()
+      },
     })
   }
 

@@ -55,3 +55,6 @@ export const wedding = {
     url: 'https://commons.wikimedia.org/wiki/Special:Redirect/page/45055647',
   },
 }
+
+/** Foto cerita, atau foto langit bawaan bila kosong. */
+export const storyPhoto = (i: number) => wedding.story[i].photo || `/aset/foto-${(i % 3) + 1}.webp`

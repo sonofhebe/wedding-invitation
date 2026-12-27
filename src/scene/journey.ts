@@ -118,12 +118,13 @@ function integratedGpu() {
   return /Intel(?!.*Arc)|Radeon(\(TM\))? (Vega \d+ )?Graphics|SwiftShader|llvmpipe/i.test(name)
 }
 
+/** ?kualitas=1 ringan, 2 sedang, 3 tinggi. Nilai 0 (tanpa 3D) ditangani di App.tsx. */
 export function pickQuality(): Quality {
   const forced = new URLSearchParams(location.search).get('kualitas')
   const nav = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } }
   const small = Math.min(screen.width, screen.height) < 700
   const weak = (nav.deviceMemory ?? 8) <= 3 || (nav.hardwareConcurrency ?? 8) <= 4 || !!nav.connection?.saveData
-  const level = forced === 'ringan' ? 0 : forced === 'sedang' ? 1 : forced === 'tinggi' ? 2 : weak ? 0 : small || integratedGpu() ? 1 : 2
+  const level = /^[123]$/.test(forced ?? '') ? Number(forced) - 1 : weak ? 0 : small || integratedGpu() ? 1 : 2
   return ([
     { plants: 60, grass: 500, petals: 30, lanterns: 26, dpr: 1.2, antialias: false, detail: 0, shadow: 0 },
     { plants: 110, grass: 1300, petals: 60, lanterns: 40, dpr: small ? 1.6 : 1.1, antialias: true, detail: 1, shadow: 1024 },
