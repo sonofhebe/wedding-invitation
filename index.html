@@ -6,10 +6,37 @@
     <meta name="theme-color" content="#6fb7c6" />
     <meta name="robots" content="noindex" />
     <link rel="icon" href="/favicon.svg" />
+    <script>
+      // Undangan selalu mulai dari amplop, juga setelah dimuat ulang
+      history.scrollRestoration = 'manual'
+      if (location.hash) history.replaceState(null, '', location.pathname + location.search)
+    </script>
+    <!-- Diunduh bersamaan dengan kode, supaya pemuat cepat selesai -->
+    <link rel="preload" as="fetch" href="/aset/tanaman.glb" crossorigin />
+    <link rel="preload" as="fetch" href="/aset/benda.glb" crossorigin />
+    <link rel="preload" as="image" href="/aset/aerial_grass_rock.webp" crossorigin />
+    <link rel="preload" as="image" href="/aset/aerial_grass_rock_n.webp" crossorigin />
+    <link rel="preload" as="image" href="/aset/grey_stone_path.webp" crossorigin />
+    <link rel="preload" as="image" href="/aset/grey_stone_path_n.webp" crossorigin />
+    <link rel="preload" as="image" href="/aset/gugus.webp" crossorigin />
+    <link rel="preload" as="image" href="/aset/bark_willow.webp" crossorigin />
+    <link rel="preload" as="image" href="/aset/bark_willow_n.webp" crossorigin />
+    <link rel="preload" as="image" href="/aset/kayu.webp" crossorigin />
     <!--meta--><title>Undangan pernikahan</title><!--/meta-->
   </head>
   <body>
-    <div id="root"><div class="pemuat"></div></div>
+    <div id="pemuat" class="pemuat" role="progressbar" aria-label="Menyiapkan undangan" aria-valuemin="0" aria-valuemax="100">
+      <div class="cincin" aria-hidden="true">
+        <div class="cincin-kiri"><i></i></div>
+        <div class="cincin-kanan"><i></i>
+          <svg viewBox="0 0 60 46"><path d="M14 2h32l12 14-28 28L2 16z" fill="#e9f6ff"/><path d="M14 2 2 16h18zM46 2l12 14H40z" fill="#b9dcf2"/><path d="M14 2h32l-6 14H20z" fill="#fff"/><path d="M2 16h18l10 28z" fill="#cfe9f8"/><path d="M58 16H40L30 44z" fill="#93c3e2"/><path d="M20 16h20L30 44z" fill="#f5fbff"/><path d="M14 2h32l12 14-28 28L2 16z" fill="none" stroke="#7fa9c4" stroke-width="1"/></svg>
+          <b></b>
+        </div>
+        <div class="cincin-kiri cincin-atas"><i></i></div>
+      </div>
+      <p class="font-display text-2xl">Menyiapkan undangan</p>
+    </div>
+    <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

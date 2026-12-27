@@ -23,9 +23,9 @@ export function Couple() {
       <div className="grid w-full max-w-md gap-8 md:max-w-3xl md:grid-cols-2">
         {wedding.couple.people.map((p) => (
           <article key={p.name} className="gapura-wadah">
-            <div data-muncul className="gapura kaca flex h-full flex-col items-center px-6 pb-9 text-center">
+            <div data-muncul className={`gapura kaca flex h-full flex-col items-center pb-9 text-center ${p.photo ? 'px-[0.6rem] pt-[0.6rem]' : 'px-6'}`}>
               {p.photo ? (
-                <img src={p.photo} alt={p.name} loading="lazy" className="mt-5 aspect-square w-[calc(100%-1rem)] rounded-full object-cover" />
+                <img src={p.photo} alt={p.name} loading="lazy" className="gapura-foto" />
               ) : (
                 <span aria-hidden className="mt-10 font-swash text-[7.5rem] leading-[0.95] text-kamboja">{p.name[0]}</span>
               )}
@@ -141,13 +141,27 @@ function Countdown() {
 
 export function Gifts() {
   return (
-    <section id="kado" data-stop data-nav="kado" tabIndex={-1} aria-labelledby="judul-kado" className="flex min-h-svh flex-col items-center justify-center px-5 py-24 text-center malam">
+    <section id="kado" data-stop data-nav="kado" tabIndex={-1} aria-labelledby="judul-kado" className="flex min-h-svh flex-col items-center justify-center px-5 py-24 text-center malam md:landscape:pt-14">
       <h2 id="judul-kado" data-muncul className="font-display text-[clamp(2.25rem,1.6rem+3vw,4rem)] leading-tight">Tanda kasih</h2>
-      <p data-muncul className="mt-3 max-w-md text-lg leading-relaxed">Doa Anda sudah lebih dari cukup. Bila ingin mengirim hadiah, Anda bisa lewat rekening berikut.</p>
+      <p data-muncul className="mt-3 max-w-md text-lg leading-relaxed">Doa Anda sudah lebih dari cukup. Bila ingin mengirim hadiah, Anda bisa lewat {wedding.qris.image ? 'QRIS atau rekening' : 'rekening'} berikut.</p>
       <ul className="mt-8 grid w-full max-w-md gap-4 md:max-w-3xl md:grid-cols-2">
+        {wedding.qris.image && <QrisCard />}
         {wedding.gifts.map((g) => <GiftCard key={g.number} {...g} />)}
       </ul>
     </section>
+  )
+}
+
+function QrisCard() {
+  const { image, holder } = wedding.qris
+  return (
+    <li data-muncul className="kaca-malam flex flex-col items-center rounded-3xl p-6 md:row-span-2">
+      <h3 className="text-xl font-bold tracking-[0.12em]">QRIS</h3>
+      <img src={image} alt={`Kode QRIS ${holder}`} loading="lazy" width="800" height="800" className="mt-3 w-full max-w-60 rounded-2xl bg-white md:landscape:max-w-52" />
+      <p className="mt-3 font-semibold">{holder}</p>
+      <p className="mt-1 mb-4 leading-relaxed">Pindai dari aplikasi bank atau dompet digital, atau simpan gambarnya lalu unggah di sana.</p>
+      <a href={image} download className="tombol tombol-lentera mt-auto w-full">Simpan gambar QRIS</a>
+    </li>
   )
 }
 

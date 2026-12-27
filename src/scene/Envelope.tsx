@@ -11,7 +11,7 @@ function canvas(w: number, h: number, draw: (c: CanvasRenderingContext2D) => voi
   const el = document.createElement('canvas')
   el.width = w
   el.height = h
-  draw(el.getContext('2d')!)
+  draw(el.getContext('2d', { willReadFrequently: true })!)
   const t = new CanvasTexture(el)
   t.colorSpace = SRGBColorSpace
   t.anisotropy = 8
@@ -33,11 +33,12 @@ function sheet(pts: P[], y0: number, h: number) {
 function grain(c: CanvasRenderingContext2D, w: number, h: number) {
   const d = c.getImageData(0, 0, w, h)
   let s = 7
+  const column = Float32Array.from({ length: w }, (_, x) => Math.sin(x * 0.7) * 1.2)
   for (let y = 0; y < h; y++) {
     const line = Math.sin(y * 0.9) * 1.6
     for (let x = 0; x < w; x++) {
       s = (s * 16807) % 2147483647
-      const n = ((s / 2147483647) - 0.5) * 13 + line + Math.sin(x * 0.7 + y * 0.03) * 1.2
+      const n = ((s / 2147483647) - 0.5) * 13 + line + column[x]
       const i = (y * w + x) * 4
       d.data[i] += n; d.data[i + 1] += n; d.data[i + 2] += n
     }

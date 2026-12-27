@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useMemo, useRef } from 'react'
+import { type ReactNode, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { ACESFilmicToneMapping, DefaultLoadingManager, type Mesh, Texture, MathUtils, type Object3D, type PerspectiveCamera, Vector3 } from 'three'
 import { type Quality, journey, pathX, pickQuality, type StopKind, stops, stopZ, storySide } from './journey.ts'
@@ -12,6 +12,11 @@ import { Sky } from './Sky.tsx'
 import { FallingPetals, Lanterns, Rings, StoryFrames } from './Details.tsx'
 import { Envelope } from './Envelope.tsx'
 import type { Species } from './flowers.ts'
+import { preloadAssets, useAllAssets } from './assets.ts'
+import { wedding } from '../wedding.ts'
+
+const photos = wedding.story.map((s, i) => s.photo || `/aset/foto-${(i % 3) + 1}.webp`)
+preloadAssets(photos)
 
 // half: setengah lebar objek yang harus muat di layar, look: tinggi titik pandang
 const views: Record<StopKind, { half: number; y: number; look: number; lookPortrait: number; dist: number }> = {
@@ -104,6 +109,17 @@ function AdaptiveResolution({ max }: { max: number }) {
 
 const gateKinds: Species[] = ['mawar', 'kamboja', 'mawar', 'melati']
 
+function WhenLoaded({ children }: { children: ReactNode }) {
+  useAllAssets(photos)
+  return children
+}
+
+/** Selama terpasang, animasi berjalan tapi layar tidak digambar: menggambar sebelum shader siap membekukan peramban. */
+function HoldRender() {
+  useFrame(() => {}, 1)
+  return null
+}
+
 type Load = { onReady: () => void; onProgress: (v: number) => void }
 
 function World({ guest, quality, still, onReady, onProgress }: { guest: string; quality: Quality; still: boolean } & Load) {
@@ -111,16 +127,21 @@ function World({ guest, quality, still, onReady, onProgress }: { guest: string; 
   const { gl, scene, camera } = useThree()
   const ze = stopZ(stops.indexOf('event'))
 
-  // Siapkan semua shader selama sampul masih tampil, supaya animasi buka tidak tersendat
+  // Siapkan semua shader dan tekstur di balik pemuat, supaya animasi buka tidak tersendat
+  const [hold, setHold] = useState(true)
   useEffect(() => {
     let live = true
-    const hidden: Object3D[] = []
-    scene.traverse((o) => { if (!o.visible) { hidden.push(o); o.visible = true } })
-    const done = gl.compileAsync(scene, camera).catch(() => {})
-    hidden.forEach((o) => (o.visible = false))
-    onProgress(0.88)
-    void done.then(async () => {
-      // Kirim semua tekstur ke kartu grafis sekarang, supaya tidak ada yang menyusul muncul
+    const frame = () => new Promise((r) => requestAnimationFrame(r))
+    void (async () => {
+      // Beberapa frame dulu, karena cahaya langit ikut menentukan bentuk shader
+      await frame()
+      await frame()
+      if (!live) return
+      const hidden: Object3D[] = []
+      scene.traverse((o) => { if (!o.visible) { hidden.push(o); o.visible = true } })
+      const compiled = gl.compileAsync(scene, camera).catch(() => {})
+      hidden.forEach((o) => (o.visible = false))
+      onProgress(0.88)
       const textures = new Set<Texture>()
       scene.traverse((o) => {
         for (const m of [(o as Mesh).material ?? []].flat()) for (const v of Object.values(m)) if (v instanceof Texture && v.image) textures.add(v)
@@ -129,18 +150,24 @@ function World({ guest, quality, still, onReady, onProgress }: { guest: string; 
       for (const tx of textures) {
         if (!live) return
         gl.initTexture(tx)
-        if (++n % 4 === 0) {
-          onProgress(0.9 + (0.09 * n) / textures.size)
+        if (++n % 6 === 0) {
+          onProgress(0.88 + (0.1 * n) / textures.size)
           await new Promise((r) => setTimeout(r))
         }
       }
-      if (live) setTimeout(onReady, 120)
-    })
+      await compiled
+      if (!live) return
+      setHold(false)
+      await frame()
+      await frame()
+      if (live) onReady()
+    })()
     return () => { live = false }
   }, [gl, scene, camera, onReady, onProgress])
 
   return (
     <>
+      {hold && <HoldRender />}
       <Garden quality={quality} />
       <Trees quality={quality} />
       <Ponds quality={quality} />
@@ -184,7 +211,7 @@ export default function Scene({ guest, still, onReady, onProgress }: { guest: st
       <CameraRig still={still} />
       <Sky shadow={quality.shadow} />
       <Suspense fallback={null}>
-        <World guest={guest} quality={quality} still={still} onReady={onReady} onProgress={onProgress} />
+        <WhenLoaded><World guest={guest} quality={quality} still={still} onReady={onReady} onProgress={onProgress} /></WhenLoaded>
       </Suspense>
       <AdaptiveResolution max={quality.dpr} />
     </Canvas>

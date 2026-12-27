@@ -1,5 +1,6 @@
 import { type FormEvent, useCallback, useEffect, useRef, useState } from 'react'
 import { journey } from '../state.ts'
+import { Pilihan } from './Pilihan.tsx'
 
 type Wish = { id: number; name: string; message: string; createdAt: string }
 type Saved = { token: string; name: string; attendance: string; guests: number; message: string; sent: boolean }
@@ -87,7 +88,7 @@ export function Wishes({ guest }: { guest: string }) {
                 <legend className="mb-1.5 font-semibold">Apakah Anda bisa hadir?</legend>
                 <div className="grid grid-cols-3 gap-2">
                   {choices.map(([v, label]) => (
-                    <label key={v} className="grid min-h-12 cursor-pointer place-items-center rounded-xl border-2 border-lentera/35 px-1 py-2 text-center leading-tight has-checked:border-kunyit has-checked:bg-kunyit has-checked:font-semibold has-checked:text-malam has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-white">
+                    <label key={v} className="pilihan">
                       <input type="radio" name="attendance" value={v} required checked={form.attendance === v} onChange={() => set({ attendance: v })} className="sr-only" />
                       {label}
                     </label>
@@ -95,12 +96,7 @@ export function Wishes({ guest }: { guest: string }) {
                 </div>
               </fieldset>
               {form.attendance !== 'tidak' && (
-                <label className="grid gap-1.5 font-semibold">
-                  Jumlah orang, termasuk Anda
-                  <select className="isian font-normal" value={form.guests} onChange={(e) => set({ guests: Number(e.target.value) })}>
-                    {[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>{n} orang</option>)}
-                  </select>
-                </label>
+                <Pilihan label="Jumlah orang, termasuk Anda" options={[1, 2, 3, 4, 5].map((n) => `${n} orang`)} value={form.guests - 1} onChange={(i) => set({ guests: i + 1 })} />
               )}
               <label className="grid gap-1.5 font-semibold">
                 Ucapan (boleh dikosongkan)

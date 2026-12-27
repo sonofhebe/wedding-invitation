@@ -11,6 +11,8 @@ import { Wishes } from './sections/Wishes.tsx'
 
 gsap.registerPlugin(ScrollTrigger)
 ScrollTrigger.config({ ignoreMobileResize: true })
+// ScrollTrigger mengembalikan setelan ini ke 'auto' bila tidak diberi tahu, lalu peramban melompat ke posisi lama
+ScrollTrigger.clearScrollMemory('manual')
 const Scene = lazy(() => import('./scene/Scene.tsx'))
 
 const hasWebGL = () => {
@@ -73,7 +75,6 @@ export function App() {
   }, [])
 
   useEffect(() => {
-    history.scrollRestoration = 'manual'
     window.scrollTo(0, 0)
   }, [])
 
@@ -113,6 +114,7 @@ export function App() {
   }, [asked, opened, ready, webgl])
 
   const reveal = () => {
+    window.scrollTo(0, 0)
     setOpened(true)
     const done = () => {
       setCovered(false)
@@ -167,7 +169,7 @@ export function App() {
         </div>
       )}
 
-      {webgl && <Loader progress={fonts ? Math.max(progress, 0.05) : 0.02} done={ready} onSkip={onFail} />}
+      <Loader progress={fonts ? Math.max(progress, 0.05) : 0.02} done={ready || !webgl} onSkip={onFail} />
 
       {covered && (
         <div ref={cover} inert={webgl && !ready} className="fixed inset-0 z-20 flex flex-col items-center justify-between overflow-y-auto px-6 pt-[max(2rem,7svh)] pb-[max(1.75rem,7svh)] text-center">

@@ -1,9 +1,26 @@
-import { defineConfig } from 'vite'
+import { readFileSync, writeFileSync } from 'node:fs'
+import { brotliCompressSync } from 'node:zlib'
+import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 
+/** Unduh kode taman sejak awal, dan simpan versi brotli model 3D (Cloudflare tidak memampatkan .glb). */
+const cepat: Plugin = {
+  name: 'cepat',
+  apply: 'build',
+  transformIndexHtml: {
+    order: 'post',
+    handler: (_, { bundle }) => Object.values(bundle ?? {})
+      .filter((f) => f.type === 'chunk' && f.isDynamicEntry)
+      .map((f) => ({ tag: 'link', attrs: { rel: 'modulepreload', crossorigin: true, href: `/${f.fileName}` }, injectTo: 'head' as const })),
+  },
+  closeBundle() {
+    for (const f of ['tanaman', 'benda']) writeFileSync(`dist/aset/${f}.glb.br`, brotliCompressSync(readFileSync(`dist/aset/${f}.glb`)))
+  },
+}
+
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), cepat],
   server: { port: 5173, host: true, proxy: { '/api': 'http://127.0.0.1:9280' } },
   build: { chunkSizeWarningLimit: 1200 },
 })

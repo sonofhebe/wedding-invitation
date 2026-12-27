@@ -36,6 +36,13 @@ Tanaman, bebatuan, perabot, lentera, tekstur, dan foto langit berasal dari
 Yang dipakai situs ada di `public/aset/`. Berkas mentahnya ada di `aset-mentah/` dan hanya
 diperlukan untuk mengolah ulang dengan `npm run aset`.
 
+## Foto
+
+Foto contoh di `public/foto/` berasal dari Unsplash ([Unsplash License](https://unsplash.com/license)):
+mempelai oleh [Galuh hari setiawan](https://unsplash.com/@kosafoto), kopi oleh [Marcos Paulo Prado](https://unsplash.com/@marcospradobr),
+gunung oleh [Fahrul Razi](https://unsplash.com/@mfrazi), cincin oleh [Daniel Gutko](https://unsplash.com/@whatsupitsdan).
+Kode QRIS-nya hanya contoh dan tidak bisa dipakai membayar.
+
 ## Musik
 
 `public/musik/reverie-saxophone.mp3`: [Rêverie](https://commons.wikimedia.org/wiki/Special:Redirect/page/45055647)

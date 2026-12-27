@@ -53,3 +53,17 @@ export function useTextures<const T extends readonly string[]>(names: T) {
     return [n, t]
   })) as Record<T[number], Texture>
 }
+
+/** Tunggu semua berkas sekaligus. Tanpa ini taman dibangun ulang tiap satu berkas selesai. */
+export function useAllAssets(photos: string[]) {
+  usePlants()
+  useProps()
+  for (const set of sets) useTextures(set)
+  for (const src of photos) useLoader(TextureLoader, src)
+}
+const sets = [['aerial_grass_rock', 'aerial_grass_rock_n', 'grey_stone_path', 'grey_stone_path_n'], ['gugus'], ['bark_willow', 'bark_willow_n', 'gugus'], ['kayu', 'grey_stone_path'], ['kayu']]
+export function preloadAssets(photos: string[]) {
+  for (const url of ['/aset/tanaman.glb', '/aset/benda.glb']) useLoader.preload(GLTFLoader, url, (l) => void l.setMeshoptDecoder(MeshoptDecoder))
+  for (const set of sets) useLoader.preload(TextureLoader, set.map((n) => `/aset/${n}.webp`))
+  for (const src of photos) useLoader.preload(TextureLoader, src)
+}

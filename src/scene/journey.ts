@@ -33,6 +33,7 @@ export const WATER_Y = -0.28
 export function pondAt(x: number, z: number) {
   let m = 0
   for (const p of ponds) {
+    if (((z - p.z) / p.hz) ** 2 > 1.2) continue // pasti di darat, tidak perlu dihitung
     const wob = 0.12 * Math.sin(x * 0.9 + z * 0.4) + 0.08 * Math.sin(x * 2.1 - z * 1.3)
     const e = 1 - ((z - p.z) / p.hz) ** 2 - ((x - pathX(p.z)) / p.hx) ** 2 + wob
     m = Math.max(m, MathUtils.smoothstep(e, 0, 0.5))

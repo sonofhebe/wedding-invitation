@@ -29,7 +29,11 @@ if (existsSync(indexPath)) {
     await next()
     if (c.res.ok) c.header('Cache-Control', 'public, max-age=31536000, immutable')
   })
-  app.use('*', serveStatic({ root: relative(process.cwd(), `${root}/dist`) || '.' }))
+  app.on('GET', ['/aset/*', '/foto/*'], async (c, next) => {
+    await next()
+    if (c.res.ok) c.header('Cache-Control', 'public, max-age=86400, stale-while-revalidate=604800')
+  })
+  app.use('*', serveStatic({ precompressed: true, root: relative(process.cwd(), `${root}/dist`) || '.' }))
 }
 
 const server = serve({ fetch: app.fetch, port, hostname: '127.0.0.1' }, () =>

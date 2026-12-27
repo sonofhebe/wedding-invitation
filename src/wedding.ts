@@ -8,8 +8,8 @@ export const wedding = {
     short: ['Rizky', 'May'],
     initials: 'R&M',
     people: [
-      { name: 'Rizky', role: 'Putra dari', parents: 'Bapak Slamet Nugraha & Ibu Dewi Lestari', photo: '' },
-      { name: 'May', role: 'Putri dari', parents: 'Bapak Hendra Wijaya & Ibu Ratna Sari', photo: '' },
+      { name: 'Rizky', role: 'Putra dari', parents: 'Bapak Slamet Nugraha & Ibu Dewi Lestari', photo: '/foto/rizky.webp' },
+      { name: 'May', role: 'Putri dari', parents: 'Bapak Hendra Wijaya & Ibu Ratna Sari', photo: '/foto/may.webp' },
     ],
   },
 
@@ -32,9 +32,9 @@ export const wedding = {
   },
 
   story: [
-    { when: '2021', title: 'Kopi yang keburu dingin', text: 'Dikenalkan seorang teman, kami mengobrol sampai kedainya tutup.', photo: '' },
-    { when: '2024', title: 'Matahari terbit di Merbabu', text: 'Di puncak, kami sadar ingin terus berjalan ke arah yang sama.', photo: '' },
-    { when: '2026', title: 'Satu pertanyaan, satu jawaban', text: 'Rizky bertanya di teras rumah. May menjawab sebelum kalimatnya selesai.', photo: '' },
+    { when: '2021', title: 'Kopi yang keburu dingin', text: 'Dikenalkan seorang teman, kami mengobrol sampai kedainya tutup.', photo: '/foto/cerita-kopi.webp' },
+    { when: '2024', title: 'Matahari terbit di Merbabu', text: 'Di puncak, kami sadar ingin terus berjalan ke arah yang sama.', photo: '/foto/cerita-merbabu.webp' },
+    { when: '2026', title: 'Satu pertanyaan, satu jawaban', text: 'Rizky bertanya di teras rumah. May menjawab sebelum kalimatnya selesai.', photo: '/foto/cerita-cincin.webp' },
   ],
 
   /** Kosongkan array ini untuk menyembunyikan bagian tanda kasih. */
@@ -42,6 +42,9 @@ export const wedding = {
     { bank: 'Bank Contoh', number: '1111 1111 11', holder: 'Rizky' },
     { bank: 'Bank Contoh', number: '0000 0000 00', holder: 'May' },
   ],
+
+  /** QRIS: taruh gambarnya di public/foto/, tulis alamat dan nama penerimanya. Kosongkan `image` untuk menyembunyikan. */
+  qris: { image: '/foto/qris-contoh.png', holder: 'Rizky & May' },
 
   closing: 'Kehadiran dan doa Anda adalah hadiah terindah bagi kami. Sampai bertemu di taman.',
 
