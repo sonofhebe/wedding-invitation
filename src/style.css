@@ -1,0 +1,113 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-display: 'Elsie', serif;
+  --font-swash: 'Elsie Swash Caps', 'Elsie', serif;
+  --font-sans: 'Albert Sans Variable', system-ui, sans-serif;
+
+  --color-tinta: #0e3b3f;
+  --color-kelopak: #fff3f1;
+  --color-kamboja: #b3205c;
+  --color-kunyit: #ffb020;
+  --color-malam: #11163f;
+  --color-malam-2: #1e2560;
+  --color-lentera: #ffe3b0;
+}
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    @apply font-sans text-tinta antialiased;
+    background: linear-gradient(#6fb7c6, #ffe3da) fixed;
+    overflow-x: clip;
+  }
+  body.terkunci { overflow: hidden; }
+  :focus-visible { outline: 3px solid var(--color-kunyit); outline-offset: 3px; }
+  button, a, label, select { touch-action: manipulation; }
+  h1, h2, h3 { text-wrap: balance; }
+  p { text-wrap: pretty; }
+}
+
+@layer components {
+  .tombol {
+    @apply inline-flex min-h-12 cursor-pointer items-center justify-center rounded-full px-6 py-3 text-center text-base leading-tight font-semibold transition-[background-color,transform] duration-200 active:scale-[0.98] disabled:cursor-wait disabled:opacity-60;
+  }
+  .tombol-utama { @apply bg-kamboja text-white hover:bg-[#951a4c]; }
+  .tombol-garis { @apply border-2 border-kamboja/35 text-kamboja hover:border-kamboja; }
+  .tombol-lentera { @apply bg-kunyit text-malam hover:bg-[#ffc35a]; }
+
+  /* Kartu berbentuk gapura: puncaknya lengkung seperti gapura bunga di taman */
+  .gapura { border-radius: 50cqw 50cqw 1.75rem 1.75rem; }
+  .gapura-wadah { container-type: inline-size; }
+
+  /* Kartu kaca: taman di belakangnya tetap terlihat, tapi buram supaya tulisan terbaca */
+  .kaca, .kaca-malam {
+    border: 1px solid rgb(255 255 255 / 0.6);
+    background: linear-gradient(145deg, rgb(255 250 248 / 0.78), rgb(255 240 238 / 0.62) 60%, rgb(255 246 244 / 0.7));
+    -webkit-backdrop-filter: blur(16px) saturate(1.5) brightness(1.12);
+    backdrop-filter: blur(16px) saturate(1.5) brightness(1.12);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.85), inset 0 0 28px rgb(255 255 255 / 0.22), 0 18px 44px -14px rgb(40 15 45 / 0.38);
+  }
+  .kaca-malam {
+    border-color: rgb(255 227 176 / 0.28);
+    background: linear-gradient(145deg, rgb(62 70 150 / 0.46), rgb(20 24 74 / 0.6));
+    -webkit-backdrop-filter: blur(16px) saturate(1.4) brightness(0.85);
+    backdrop-filter: blur(16px) saturate(1.4) brightness(0.85);
+    box-shadow: inset 0 1px 0 rgb(255 236 205 / 0.35), inset 0 0 28px rgb(255 227 176 / 0.06), 0 18px 44px -14px rgb(0 0 0 / 0.6);
+  }
+  /* Navigasi mengambang di bawah, dalam jangkauan jempol */
+  .navbar {
+    @apply fixed left-1/2 z-10 flex w-[min(calc(100vw-1.25rem),27rem)] items-center gap-1 rounded-full p-1 sm:w-auto;
+    bottom: max(0.75rem, env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    transition: color 0.4s;
+    animation: naik 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
+  .navbar-menu {
+    @apply relative flex min-h-12 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full text-[0.6875rem] leading-none font-semibold transition-colors duration-300 sm:min-h-11 sm:flex-row sm:gap-1.5 sm:px-3.5 sm:text-sm;
+  }
+  .navbar-penanda {
+    @apply absolute inset-y-0 left-0 rounded-full opacity-0;
+    transition: transform 0.5s cubic-bezier(0.3, 0.9, 0.3, 1), width 0.5s cubic-bezier(0.3, 0.9, 0.3, 1), opacity 0.3s, background-color 0.4s;
+  }
+  .navbar-musik { @apply grid size-11 shrink-0 cursor-pointer place-items-center rounded-full bg-white/25; }
+  [data-nav] { outline: none; }
+
+  /* Cahaya pagi di sekitar nama, supaya terbaca di depan pohon */
+  .nama-pagi { text-shadow: 0 0 3px rgb(255 248 244 / 0.75), 0 0 18px rgb(255 248 244 / 0.75), 0 0 44px rgb(255 248 244 / 0.7); }
+
+  /* Lentera bisa lewat di belakang tulisan, bayangan ini menjaga keterbacaan */
+  .malam { @apply text-lentera; overflow-x: clip; text-shadow: 0 0 2px #1b1a55, 0 0 14px #1b1a55, 0 0 28px #1b1a55; }
+  .malam > p, .malam > h2 { position: relative; isolation: isolate; }
+  .malam > p::before {
+    content: ''; position: absolute; z-index: -1; inset: -2.5rem -3.5rem; border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(20 19 70 / 0.88), rgb(20 19 70 / 0.6) 55%, transparent);
+  }
+  .malam li, .malam form, .malam .rounded-3xl { text-shadow: none; }
+
+  .isian {
+    @apply min-h-12 w-full rounded-xl border-2 border-lentera/35 bg-malam/35 px-4 py-2.5 text-base text-white placeholder:text-white/70 focus:border-kunyit focus:outline-none;
+  }
+  .isian option { @apply bg-malam-2 text-white; }
+}
+
+/* Merah muda yang sedikit lebih tua supaya tetap kontras di atas kaca */
+.kaca .text-kamboja, .kaca.text-kamboja { color: #930f47; }
+
+@media (prefers-reduced-transparency: reduce) {
+  .kaca { background: var(--color-kelopak); }
+  .kaca-malam { background: var(--color-malam-2); }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .kaca { background: rgb(255 243 241 / 0.94); }
+  .kaca-malam { background: rgb(30 37 96 / 0.94); }
+}
+
+@keyframes naik { from { opacity: 0; transform: translate(-50%, 150%); } }
+
+/* Tanpa WebGL: langit biasa yang mengikuti panjang halaman */
+.tanpa-3d main { background: linear-gradient(#6fb7c6, #d4f0e6 30%, #ff9d73 58%, #11163f 72%); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}

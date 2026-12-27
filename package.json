@@ -1,0 +1,47 @@
+{
+  "name": "wedding-invitation",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "dev": "concurrently -k -n web,api \"vite\" \"node --watch server/index.ts\"",
+    "build": "tsc && vite build",
+    "typecheck": "tsc",
+    "start": "node server/index.ts",
+    "test": "node --test server/*.test.ts",
+    "data": "node server/data.ts",
+    "aset": "node skrip/aset.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/albert-sans": "^6.0.0",
+    "@fontsource/elsie": "^6.0.0",
+    "@fontsource/elsie-swash-caps": "^6.0.0",
+    "@hono/node-server": "^2.2.0",
+    "@react-three/fiber": "^9.8.2",
+    "gsap": "^3.15.1",
+    "hono": "^5.0.6",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@gltf-transform/core": "^4.5.1",
+    "@gltf-transform/extensions": "^4.5.1",
+    "@gltf-transform/functions": "^4.5.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.188.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "concurrently": "^10.1.0",
+    "meshoptimizer": "^1.3.0",
+    "sharp": "^0.35.6",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
+}
