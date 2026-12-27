@@ -45,5 +45,5 @@ export const wedding = {
 
   closing: 'Kehadiran dan doa Anda adalah hadiah terindah bagi kami. Sampai bertemu di taman.',
 
-  music: '',
+  music: '/musik/sax-and-piano.mp3',
 }

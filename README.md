@@ -11,7 +11,7 @@ Vite, React, React Three Fiber, GSAP, Tailwind CSS, Hono, dan SQLite bawaan Node
 ## Mengubah isi
 
 Semua nama, tanggal, lokasi, cerita, rekening, foto, dan musik ada di `src/wedding.ts`.
-Taruh foto dan musik di `public/`. Tanpa berkas musik, situs memainkan aransemen saksofon "Canon in D"
+Taruh foto dan musik di `public/`. Jika `music` dikosongkan, situs memainkan aransemen saksofon "Canon in D"
 karya Pachelbel (bebas hak cipta) dari `src/music.ts`. Gambar pratinjau WhatsApp: `public/og.jpg` (1200x630).
 
 ## Link tamu
@@ -35,3 +35,8 @@ Tanaman, bebatuan, perabot, lentera, tekstur, dan foto langit berasal dari
 [Poly Haven](https://polyhaven.com) dengan lisensi CC0 (bebas dipakai, tanpa kewajiban atribusi).
 Yang dipakai situs ada di `public/aset/`. Berkas mentahnya ada di `aset-mentah/` dan hanya
 diperlukan untuk mengolah ulang dengan `npm run aset`.
+
+## Musik
+
+`public/musik/sax-and-piano.mp3`: ["Sax and Piano"](https://freemusicarchive.org/music/maarten-schellekens/public-domain-1/sax-and-piano-free-track)
+karya Maarten Schellekens, lisensi CC0 1.0 (bebas dipakai tanpa kredit).
