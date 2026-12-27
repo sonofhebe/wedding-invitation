@@ -4,6 +4,10 @@ import { wedding } from './wedding.ts'
  * Musik latar: berkas dari wedding.ts, atau aransemen bawaan "Canon in D" karya Pachelbel
  * (bebas hak cipta) untuk saksofon, piano, dan string, yang dimainkan langsung oleh peramban.
  */
+/** Lagu sendiri dari .env.local (VITE_MUSIK), supaya berkasnya tidak perlu masuk repo. */
+export const ownMusic: string = import.meta.env.VITE_MUSIK ?? ''
+const file = ownMusic || wedding.music
+
 let audio: HTMLAudioElement | undefined
 let ctx: AudioContext | undefined
 let band: Band | undefined
@@ -217,8 +221,8 @@ export async function render(seconds: number) {
 }
 
 export function play() {
-  if (wedding.music) {
-    audio ??= Object.assign(new Audio(wedding.music), { loop: true, volume: 0.7 })
+  if (file) {
+    audio ??= Object.assign(new Audio(file), { loop: true, volume: 0.7 })
     return audio.play().catch(() => {})
   }
   ctx ??= new AudioContext()

@@ -42,3 +42,6 @@ diperlukan untuk mengolah ulang dengan `npm run aset`.
 karya Claude Debussy, aransemen saksofon sopran dan piano oleh David Hernando Vitores,
 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Perubahan: volume dinaikkan 18 dB. Nama pemain wajib dicantumkan,
 di situs ini tampil di bagian penutup (`musicCredit`).
+
+Untuk memakai lagu sendiri tanpa memasukkannya ke repo: taruh berkasnya di `public/musik/`,
+tambahkan ke `.gitignore`, lalu isi `.env.local` dengan `VITE_MUSIK=/musik/nama-berkas.mp3` sebelum build.

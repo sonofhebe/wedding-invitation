@@ -3,3 +3,5 @@ dist
 data
 *.log
 aset-mentah
+.env.local
+/public/musik/wedding-music.mp3
