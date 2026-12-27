@@ -1,6 +1,6 @@
 import { Suspense, useEffect, useMemo, useRef } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { ACESFilmicToneMapping, MathUtils, type Object3D, type PerspectiveCamera, Vector3 } from 'three'
+import { ACESFilmicToneMapping, DefaultLoadingManager, type Mesh, Texture, MathUtils, type Object3D, type PerspectiveCamera, Vector3 } from 'three'
 import { type Quality, journey, pathX, pickQuality, type StopKind, stops, stopZ, storySide } from './journey.ts'
 import { foliageUniforms } from './foliage.ts'
 import { Arch, Garden } from './Garden.tsx'
@@ -104,7 +104,9 @@ function AdaptiveResolution({ max }: { max: number }) {
 
 const gateKinds: Species[] = ['mawar', 'kamboja', 'mawar', 'melati']
 
-function World({ guest, quality, still, onReady }: { guest: string; quality: Quality; still: boolean; onReady: () => void }) {
+type Load = { onReady: () => void; onProgress: (v: number) => void }
+
+function World({ guest, quality, still, onReady, onProgress }: { guest: string; quality: Quality; still: boolean } & Load) {
   const portrait = useThree((s) => s.size.width < s.size.height)
   const { gl, scene, camera } = useThree()
   const ze = stopZ(stops.indexOf('event'))
@@ -116,9 +118,26 @@ function World({ guest, quality, still, onReady }: { guest: string; quality: Qua
     scene.traverse((o) => { if (!o.visible) { hidden.push(o); o.visible = true } })
     const done = gl.compileAsync(scene, camera).catch(() => {})
     hidden.forEach((o) => (o.visible = false))
-    void done.then(() => live && setTimeout(onReady, 60))
+    onProgress(0.88)
+    void done.then(async () => {
+      // Kirim semua tekstur ke kartu grafis sekarang, supaya tidak ada yang menyusul muncul
+      const textures = new Set<Texture>()
+      scene.traverse((o) => {
+        for (const m of [(o as Mesh).material ?? []].flat()) for (const v of Object.values(m)) if (v instanceof Texture && v.image) textures.add(v)
+      })
+      let n = 0
+      for (const tx of textures) {
+        if (!live) return
+        gl.initTexture(tx)
+        if (++n % 4 === 0) {
+          onProgress(0.9 + (0.09 * n) / textures.size)
+          await new Promise((r) => setTimeout(r))
+        }
+      }
+      if (live) setTimeout(onReady, 120)
+    })
     return () => { live = false }
-  }, [gl, scene, camera, onReady])
+  }, [gl, scene, camera, onReady, onProgress])
 
   return (
     <>
@@ -145,7 +164,13 @@ function World({ guest, quality, still, onReady }: { guest: string; quality: Qua
   )
 }
 
-export default function Scene({ guest, still, onReady }: { guest: string; still: boolean; onReady: () => void }) {
+export default function Scene({ guest, still, onReady, onProgress }: { guest: string; still: boolean } & Load) {
+  useEffect(() => {
+    onProgress(0.15)
+    // Jumlah berkas baru diketahui bertahap, jadi hitung terhadap perkiraan minimal
+    DefaultLoadingManager.onProgress = (_, loaded, total) => onProgress(0.15 + (0.7 * loaded) / Math.max(total, 12))
+    return () => { DefaultLoadingManager.onProgress = () => {} }
+  }, [onProgress])
   const quality = useMemo(pickQuality, [])
   return (
     <Canvas
@@ -159,7 +184,7 @@ export default function Scene({ guest, still, onReady }: { guest: string; still:
       <CameraRig still={still} />
       <Sky shadow={quality.shadow} />
       <Suspense fallback={null}>
-        <World guest={guest} quality={quality} still={still} onReady={onReady} />
+        <World guest={guest} quality={quality} still={still} onReady={onReady} onProgress={onProgress} />
       </Suspense>
       <AdaptiveResolution max={quality.dpr} />
     </Canvas>

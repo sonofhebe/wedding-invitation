@@ -45,5 +45,10 @@ export const wedding = {
 
   closing: 'Kehadiran dan doa Anda adalah hadiah terindah bagi kami. Sampai bertemu di taman.',
 
-  music: '/musik/sax-and-piano.mp3',
+  music: '/musik/reverie-saxophone.mp3',
+  /** Lisensi lagu ini mewajibkan nama pemain dicantumkan. Kosongkan `text` jika memakai lagu sendiri. */
+  musicCredit: {
+    text: 'Musik: Rêverie (Debussy) oleh David Hernando Vitores, CC BY-SA 4.0',
+    url: 'https://commons.wikimedia.org/wiki/Special:Redirect/page/45055647',
+  },
 }

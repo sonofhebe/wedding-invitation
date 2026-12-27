@@ -218,7 +218,7 @@ export async function render(seconds: number) {
 
 export function play() {
   if (wedding.music) {
-    audio ??= Object.assign(new Audio(wedding.music), { loop: true, volume: 0.5 })
+    audio ??= Object.assign(new Audio(wedding.music), { loop: true, volume: 0.7 })
     return audio.play().catch(() => {})
   }
   ctx ??= new AudioContext()

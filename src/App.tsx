@@ -4,6 +4,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { journey } from './state.ts'
 import { wedding } from './wedding.ts'
 import { Nav } from './Nav.tsx'
+import { Loader } from './Loader.tsx'
 import * as music from './music.ts'
 import { Closing, Couple, Event, Gifts, Hero, Story } from './sections/Sections.tsx'
 import { Wishes } from './sections/Wishes.tsx'
@@ -55,6 +56,7 @@ export function App() {
   const [webgl, setWebgl] = useState(hasWebGL)
   const [fonts, setFonts] = useState(false)
   const [ready, setReady] = useState(false)
+  const [progress, setProgress] = useState(0)
   const [asked, setAsked] = useState(false)
   const [opened, setOpened] = useState(false)
   const [covered, setCovered] = useState(true)
@@ -104,12 +106,10 @@ export function App() {
     void music.play() // harus di dalam klik, kalau tidak peramban memblokir suara
   }
 
-  // Tunggu taman siap dulu, paling lama 5 detik di koneksi lambat
+  // Amplop baru dibuka setelah semua isi taman siap
   useEffect(() => {
     if (!asked || opened) return
-    if (ready || !webgl) return reveal()
-    const id = setTimeout(reveal, 5000)
-    return () => clearTimeout(id)
+    if (ready || !webgl) reveal()
   }, [asked, opened, ready, webgl])
 
   const reveal = () => {
@@ -150,6 +150,7 @@ export function App() {
   }
 
   const onReady = useCallback(() => setReady(true), [])
+  const onProgress = useCallback((v: number) => setProgress((p) => Math.max(p, v)), [])
   const onFail = useCallback(() => setWebgl(false), [])
   const show3d = webgl && ready
   const names = wedding.couple.short.join(' & ')
@@ -160,14 +161,16 @@ export function App() {
         <div aria-hidden className={`pointer-events-none fixed inset-x-0 top-0 h-lvh transition-opacity duration-1000 ${ready ? 'opacity-100' : 'opacity-0'}`}>
           <Guard onFail={onFail}>
             <Suspense fallback={null}>
-              <Scene guest={guest || 'Tamu undangan'} still={still} onReady={onReady} />
+              <Scene guest={guest || 'Tamu undangan'} still={still} onReady={onReady} onProgress={onProgress} />
             </Suspense>
           </Guard>
         </div>
       )}
 
+      {webgl && <Loader progress={fonts ? Math.max(progress, 0.05) : 0.02} done={ready} onSkip={onFail} />}
+
       {covered && (
-        <div ref={cover} className="fixed inset-0 z-20 flex flex-col items-center justify-between overflow-y-auto px-6 pt-[max(2rem,7svh)] pb-[max(1.75rem,7svh)] text-center">
+        <div ref={cover} inert={webgl && !ready} className="fixed inset-0 z-20 flex flex-col items-center justify-between overflow-y-auto px-6 pt-[max(2rem,7svh)] pb-[max(1.75rem,7svh)] text-center">
           <p className="font-display text-[clamp(1.35rem,1rem+2vw,2.25rem)] leading-tight">
             Undangan pernikahan
             <br />
@@ -179,7 +182,7 @@ export function App() {
             <span className="font-display text-4xl break-words">{guest || 'Tamu undangan'}</span>
           </p>
           <button type="button" className="tombol tombol-utama min-w-56 shrink-0 text-lg" onClick={open} disabled={asked}>
-            {asked && !opened ? 'Menyiapkan taman…' : 'Buka undangan'}
+            Buka undangan
           </button>
         </div>
       )}

@@ -75,6 +75,16 @@
   .navbar-musik { @apply grid size-11 shrink-0 cursor-pointer place-items-center rounded-full bg-white/25; }
   [data-nav] { outline: none; }
 
+  /* Layar pemuat */
+  .pemuat {
+    @apply fixed inset-0 z-30 flex flex-col items-center justify-center gap-5 text-tinta;
+    background: radial-gradient(circle at 50% 42%, #fff8f4, #ffe3da 60%, #cfe3e4);
+    transition: opacity 0.85s, visibility 0.85s;
+  }
+  .pemuat-selesai { opacity: 0; visibility: hidden; }
+  .pemuat-cincin { width: min(11rem, 44vw); }
+  .pemuat-garis, .pemuat-garis circle { transition: stroke-dashoffset 0.5s ease-out, opacity 0.4s; }
+
   /* Cahaya pagi di sekitar nama, supaya terbaca di depan pohon */
   .nama-pagi { text-shadow: 0 0 3px rgb(255 248 244 / 0.75), 0 0 18px rgb(255 248 244 / 0.75), 0 0 44px rgb(255 248 244 / 0.7); }
 

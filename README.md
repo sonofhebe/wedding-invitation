@@ -38,5 +38,7 @@ diperlukan untuk mengolah ulang dengan `npm run aset`.
 
 ## Musik
 
-`public/musik/sax-and-piano.mp3`: ["Sax and Piano"](https://freemusicarchive.org/music/maarten-schellekens/public-domain-1/sax-and-piano-free-track)
-karya Maarten Schellekens, lisensi CC0 1.0 (bebas dipakai tanpa kredit).
+`public/musik/reverie-saxophone.mp3`: [Rêverie](https://commons.wikimedia.org/wiki/Special:Redirect/page/45055647)
+karya Claude Debussy, aransemen saksofon sopran dan piano oleh David Hernando Vitores,
+[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Perubahan: volume dinaikkan 18 dB. Nama pemain wajib dicantumkan,
+di situs ini tampil di bagian penutup (`musicCredit`).

@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { existsSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { relative } from 'node:path'
@@ -15,9 +16,12 @@ const app = createApi(db)
 const indexPath = `${root}/dist/index.html`
 if (existsSync(indexPath)) {
   const template = readFileSync(indexPath, 'utf8')
+  // Versi di alamat gambar membuat WhatsApp mengambil ulang pratinjau setiap og.jpg berubah
+  const og = `${root}/dist/og.jpg`
+  const version = existsSync(og) ? createHash('sha1').update(readFileSync(og)).digest('hex').slice(0, 8) : ''
   const page = (url: string) => {
     const u = new URL(url)
-    return renderPage(template, process.env.PUBLIC_URL ?? u.origin, u.searchParams.get('to') ?? '')
+    return renderPage(template, process.env.PUBLIC_URL ?? u.origin, u.searchParams.get('to') ?? '', version)
   }
   app.get('/', (c) => c.html(page(c.req.url)))
   app.get('/index.html', (c) => c.redirect('/'))

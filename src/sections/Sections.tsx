@@ -175,9 +175,12 @@ function GiftCard({ bank, number, holder }: (typeof wedding.gifts)[number]) {
 
 export function Closing() {
   return (
-    <section data-stop aria-label="Penutup" className="flex min-h-svh flex-col items-center justify-center px-5 pt-[34svh] pb-[24svh] [@media(max-height:500px)]:pt-[52svh] [@media(max-height:500px)]:pb-[5svh] text-center malam">
+    <section data-stop aria-label="Penutup" className="flex min-h-svh flex-col items-center justify-center px-5 pt-[41svh] pb-[18svh] [@media(max-height:500px)]:pt-[52svh] [@media(max-height:500px)]:pb-[5svh] text-center malam">
       <p data-muncul className="max-w-lg text-lg leading-relaxed sm:text-xl">{wedding.closing}</p>
       <p data-muncul className="mt-6 font-swash text-[clamp(2.75rem,1.6rem+6vw,6rem)] leading-none text-white">{wedding.couple.short.join(' & ')}</p>
+      {wedding.musicCredit.text && (
+        <a href={wedding.musicCredit.url} target="_blank" rel="noreferrer" className="relative mt-8 max-w-xs py-2 text-xs leading-relaxed text-lentera/80 underline-offset-4 hover:underline">{wedding.musicCredit.text}</a>
+      )}
     </section>
   )
 }
