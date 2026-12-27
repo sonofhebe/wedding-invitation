@@ -72,6 +72,32 @@ export function Story() {
   )
 }
 
+/** Cerita untuk mode tanpa 3D: satu foto dan satu cerita tiap layar, dengan banyak ruang kosong. */
+export function FlatStory() {
+  return (
+    <section aria-label="Cerita kami">
+      {wedding.story.map((s, i) => (
+        <article key={s.title} id={i === 0 ? 'cerita' : undefined} data-stop data-nav="cerita" tabIndex={-1} className="flex min-h-[125svh] items-center justify-center overflow-x-clip px-7 pb-[8svh] landscape:px-[8vw]">
+          <div className={`flex w-full max-w-5xl flex-col items-center gap-9 landscape:gap-[7vw] ${i % 2 ? 'landscape:flex-row-reverse' : 'landscape:flex-row'}`}>
+            <div data-muncul className="awan max-w-sm landscape:flex-1">
+              <p className="font-semibold">{s.when}</p>
+              <h2 className="mt-1 font-swash text-[clamp(2.1rem,1.6rem+2vw,3.4rem)] leading-[1.05] text-kamboja">{s.title}</h2>
+              <p className="mt-3 text-[clamp(1.1rem,1.05rem+0.4vw,1.3rem)] leading-relaxed font-medium">{s.text}</p>
+            </div>
+            <div data-laju className="shrink-0">
+              <div data-muncul>
+                <div className={`cetakan aspect-[4/5] h-[min(42svh,84vw)] landscape:h-[min(62svh,40vw)] ${i % 2 ? 'rotate-2' : '-rotate-2'}`}>
+                  <Photo src={storyPhoto(i)} alt={s.title} className="" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+      ))}
+    </section>
+  )
+}
+
 const calendarUrl = (e: (typeof wedding.events)[number]) => {
   const t = (s: string) => new Date(s).toISOString().replace(/[-:]|\.\d{3}/g, '')
   return `https://calendar.google.com/calendar/render?${new URLSearchParams({

@@ -1,50 +1,33 @@
 import { useEffect, useRef, useState } from 'react'
-import { openPhoto } from './Foto.tsx'
+import boxes from './lapisan.json'
 import { journey } from './state.ts'
-import { storyPhoto, wedding } from './wedding.ts'
+import { wedding } from './wedding.ts'
 
 /**
- * Taman tanpa 3D: potret taman di tiap perhentian yang membesar dan berganti seolah kita berjalan maju,
- * dengan kelopak, kupu-kupu, kunang-kunang, dan lentera yang digambar di kanvas 2D.
+ * Taman tanpa 3D, bergaya paralaks. Tiap perhentian terdiri dari langit, daratan, dan tanaman depan
+ * yang bergeser dengan kecepatan berbeda saat halaman digulir. Tiap benda utuh di satu lapisan. Kelopak, kupu-kupu, kunang-kunang,
+ * dan lentera digambar di kanvas 2D.
  */
 const scenes = [
   'pembuka', 'mempelai', ...wedding.story.map((_, i) => `cerita-${(i % 3) + 1}`),
   'acara', 'kehadiran', ...(wedding.gifts.length ? ['kado'] : []), 'penutup',
 ]
-const firstStory = 2
 const evening = scenes.indexOf('acara')
-
-type Quad = [number, number][]
-/** Sudut foto di dalam bingkai kayu pada tiap potret, dalam persen. */
-const frames: Record<'tegak' | 'lebar', Quad[]> = {
-  tegak: [
-    [[29.85, 27.03], [69.39, 27.46], [68.8, 49.36], [30.49, 49.78]],
-    [[29.82, 27], [70.53, 26.81], [69.87, 49.66], [30.46, 49.47]],
-    [[30.04, 27.14], [69.11, 27.62], [68.53, 49.34], [30.66, 49.81]],
-  ],
-  lebar: [
-    [[64.55, 38.73], [77.97, 38.81], [78.15, 67.94], [64.64, 68.03]],
-    [[20.87, 38.17], [35.18, 38.43], [35.09, 68.34], [20.69, 68.61]],
-    [[64.43, 38.84], [77.57, 38.99], [77.74, 67.74], [64.52, 67.91]],
-  ],
-}
-function place(q: Quad) {
-  const [xs, ys] = [q.map((p) => p[0]), q.map((p) => p[1])]
-  const [l, t] = [Math.min(...xs), Math.min(...ys)]
-  const [w, h] = [Math.max(...xs) - l, Math.max(...ys) - t]
-  return {
-    left: `${l}%`, top: `${t}%`, width: `${w}%`, height: `${h}%`,
-    clipPath: `polygon(${q.map(([x, y]) => `${((x - l) / w) * 100}% ${((y - t) / h) * 100}%`).join(',')})`,
-  }
-}
+type Side = 'tegak' | 'lebar'
+/** Pergeseran tiap lapisan per perhentian, dalam bagian tinggi layar. Makin dekat makin cepat. */
+const depths = { langit: 0.04, darat: 0.15, depan: 0.24 }
+type Depth = keyof typeof depths
+/** Letak lapisan di dalam potret (atas dan tinggi dalam persen), karena bagian kosongnya sudah dipotong. */
+const box = (name: string, side: Side, depth: Depth) =>
+  depth === 'langit' ? [0, 100] : (boxes as Record<string, number[] | null>)[`${name}-${side}-${depth}`]
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v))
 const smooth = (v: number, a: number, b: number) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t) }
-const shape = () => (innerWidth < innerHeight ? 'tegak' : 'lebar')
-const source = (name: string, s: string) => `/aset/latar/${name}-${s}.webp`
+const shape = (): Side => (innerWidth < innerHeight ? 'tegak' : 'lebar')
+const source = (name: string, side: Side, depth: Depth) => `/aset/latar/${name}-${side}-${depth}.webp`
 
 export function Taman2D({ still, onReady }: { still: boolean; onReady: () => void }) {
-  const [side, setSide] = useState<'tegak' | 'lebar'>(shape)
+  const [side, setSide] = useState<Side>(shape)
   const [upTo, setUpTo] = useState(0)
   const root = useRef<HTMLDivElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
@@ -55,47 +38,42 @@ export function Taman2D({ still, onReady }: { still: boolean; onReady: () => voi
     return () => removeEventListener('resize', fit)
   }, [])
 
-  // Taman ditampilkan setelah potret pertama siap; sisanya menyusul satu per satu
+  // Taman ditampilkan setelah perhentian pertama siap; sisanya menyusul satu per satu
   useEffect(() => {
     let live = true
     const load = (src: string) => Object.assign(new Image(), { src }).decode().catch(() => {})
+    const scene = (name: string) => Promise.all((Object.keys(depths) as Depth[])
+      .filter((d) => box(name, shape(), d)).map((d) => load(source(name, shape(), d))))
     void (async () => {
       await Promise.race([
-        Promise.all([load(source(scenes[0], shape())), load('/aset/latar/gapura.webp')]),
+        Promise.all([scene(scenes[0]), load('/aset/latar/gapura.webp')]),
         new Promise((r) => setTimeout(r, 8000)),
       ])
       if (!live) return
       onReady()
       for (let i = 1; i < scenes.length && live; i++) {
         setUpTo(i)
-        await load(source(scenes[i], shape()))
+        await scene(scenes[i])
       }
     })()
     return () => { live = false }
   }, [onReady])
 
   useEffect(() => {
-    const layers = [...root.current!.querySelectorAll<HTMLElement>('[data-latar]')]
+    const layers = [...root.current!.querySelectorAll<HTMLElement>('[data-latar]')].map((el) => ({
+      el, parts: [...el.querySelectorAll<HTMLElement>('[data-lapis]')].map((part) => ({ part, rate: depths[part.dataset.lapis as Depth] })),
+    }))
     const gate = root.current!.querySelector<HTMLElement>('.latar-gapura')!
+    // Foto di halaman ikut bergeser sedikit lebih lambat daripada tulisannya
+    const floating = still ? [] : [...document.querySelectorAll<HTMLElement>('[data-laju]')].map((el) => ({ el, home: el.closest('[data-stop]')! }))
+    const mist = root.current!.querySelector<HTMLElement>('.latar-kabut')!
     const life = still ? undefined : createLife(canvas.current!)
-    const pointer = { x: 0, y: 0, sx: 0, sy: 0 }
+    const pointer = { x: 0, y: 0 }
+    const eased = { x: 0, y: 0 }
     const move = (e: PointerEvent) => {
       if (e.pointerType === 'mouse') Object.assign(pointer, { x: e.clientX / innerWidth - 0.5, y: e.clientY / innerHeight - 0.5 })
-      document.body.style.cursor = frameAt(e) ? 'zoom-in' : ''
-    }
-    // Lapisan ini berada di belakang halaman, jadi bingkai yang ditekan dicari dari letaknya
-    const frameAt = (e: MouseEvent) => {
-      if (journey.enter < 0.95 || (e.target as Element).closest?.('.kaca, .kaca-malam, .awan, nav, button, a, dialog')) return
-      const n = Math.round(journey.p) - firstStory
-      const r = layers[n + firstStory]?.querySelector('[data-foto]')?.getBoundingClientRect()
-      return r && e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom ? { n } : undefined
-    }
-    const click = (e: MouseEvent) => {
-      const f = frameAt(e)
-      if (f) openPhoto({ src: storyPhoto(f.n), alt: wedding.story[f.n].title })
     }
     addEventListener('pointermove', move, { passive: true })
-    addEventListener('click', click)
 
     let raf = 0
     let last = performance.now()
@@ -106,50 +84,64 @@ export function Taman2D({ still, onReady }: { still: boolean; onReady: () => voi
       const t = now / 1000
       if (still) journey.p = Math.round(journey.target)
       else if (journey.travel) journey.p = journey.target
-      else journey.p += (journey.target - journey.p) * (1 - Math.exp(-5 * dt))
+      else journey.p += (journey.target - journey.p) * (1 - Math.exp(-9 * dt))
       const p = journey.p
-      pointer.sx += (pointer.x - pointer.sx) * Math.min(1, dt * 3)
-      pointer.sy += (pointer.y - pointer.sy) * Math.min(1, dt * 3)
-      const sway = still ? 0 : 1
-      layers.forEach((el, i) => {
+      eased.x += (pointer.x - eased.x) * Math.min(1, dt * 3)
+      eased.y += (pointer.y - eased.y) * Math.min(1, dt * 3)
+      const h = root.current!.clientHeight
+      // Di layar tegak foto berada di bawah tulisan, jadi geserannya kecil supaya tidak menindih
+      const drift = innerWidth < innerHeight ? 0.05 : 0.14
+      const enter = 1 - journey.enter
+      layers.forEach(({ el, parts }, i) => {
         const d = p - i
-        // Potret depan membesar lalu memudar, potret berikutnya sudah menunggu di belakangnya
-        const seen = d > -0.8 && d < 0.72
+        const seen = d > -0.75 && d < 0.75
         el.style.visibility = seen ? 'visible' : 'hidden'
         if (!seen) return
-        const zoom = (still ? 1 : d < 0 ? 1.07 + Math.max(d, -0.8) * 0.06 : 1.07 + d * 0.55 + d * d * 0.3) + (i === 0 ? journey.enter * 0.05 - 0.05 : 0)
-        const x = sway * (Math.sin(t * 0.23) * 0.35 - pointer.sx * 1.4)
-        const y = sway * (Math.cos(t * 0.19) * 0.25 - pointer.sy * 0.8)
-        el.style.opacity = String(1 - smooth(d, 0.28, 0.7))
-        el.style.transform = `translate(-50%, -50%) translate(${x}%, ${y}%) scale(${Math.max(1.02, zoom)})`
+        el.style.opacity = String(1 - smooth(d, 0.46, 0.54))
+        for (const { part, rate } of parts) {
+          // Saat undangan dibuka, bunga depan naik dari bawah
+          const y = still ? 0 : (-d + (i ? 0 : enter * 0.6) - eased.y * 0.12) * rate * h
+          part.style.transform = `translate3d(${still ? 0 : -eased.x * rate * 90}px, ${y}px, 0)`
+        }
       })
+      // Pergantian perhentian terjadi di balik kabut, jadi dua taman tidak pernah terlihat bertumpuk
+      const between = Math.min(p, scenes.length - 1.001) % 1
+      const from = Math.floor(p)
+      mist.style.opacity = String(still ? 0 : smooth(1 - Math.abs(between - 0.5) / 0.2, 0, 0.7) * (journey.travel ? 0.75 : 1))
+      mist.dataset.waktu = from >= evening ? 'malam' : from === evening - 1 ? 'sore' : 'siang'
+      for (const { el, home } of floating) {
+        const r = home.getBoundingClientRect()
+        if (r.bottom > -h * 0.3 && r.top < h * 1.3) el.style.translate = `0 ${(r.top + r.height / 2 - h / 2) * -drift}px`
+      }
       const e = journey.enter
       gate.style.visibility = e < 0.98 ? 'visible' : 'hidden'
       gate.style.opacity = String(1 - smooth(e, 0.45, 0.95))
-      gate.style.transform = `translate(calc(-50% - ${pointer.sx * 14}px), ${Math.sin(t * 0.5) * 3 * sway}px) scale(${1 + e * e * 2.6})`
+      gate.style.transform = `translate(calc(-50% - ${eased.x * 24}px), ${still ? 0 : Math.sin(t * 0.5) * 3}px) scale(${1 + e * e * 2.6})`
       life?.(t, dt, p)
     }
     raf = requestAnimationFrame(frame)
     return () => {
       cancelAnimationFrame(raf)
       removeEventListener('pointermove', move)
-      removeEventListener('click', click)
-      document.body.style.cursor = ''
+      floating.forEach(({ el }) => { el.style.translate = '' })
     }
   }, [still])
 
   return (
     <div ref={root} aria-hidden className="pointer-events-none fixed inset-x-0 top-0 h-lvh overflow-hidden">
-      {scenes.map((name, i) => {
-        const n = i - firstStory
-        const story = n >= 0 && n < wedding.story.length
-        return (
-          <div key={i} data-latar className={`latar latar-${side}`} style={{ zIndex: scenes.length - i, visibility: i ? 'hidden' : undefined }}>
-            {i <= upTo && <img src={source(name, side)} alt="" className="size-full" />}
-            {i <= upTo && story && <img data-foto src={storyPhoto(n)} alt="" className="absolute object-cover" style={place(frames[side][n % 3])} />}
-          </div>
-        )
-      })}
+      {scenes.map((name, i) => (
+        <div key={i} data-latar className={`latar latar-${side}`} style={{ zIndex: scenes.length - i, visibility: i ? 'hidden' : undefined }}>
+          {(Object.keys(depths) as Depth[]).map((depth) => {
+            const at = box(name, side, depth)
+            return (
+              <div key={depth} data-lapis={depth} className="latar-lapis">
+                {i <= upTo && at && <img src={source(name, side, depth)} alt="" style={{ top: `${at[0]}%`, height: `${at[1]}%` }} />}
+              </div>
+            )
+          })}
+        </div>
+      ))}
+      <div className="latar-kabut" data-waktu="siang" />
       <img src="/aset/latar/gapura.webp" alt="" className="latar-gapura" />
       <canvas ref={canvas} className="absolute inset-0 z-20 size-full" />
     </div>
@@ -224,10 +216,10 @@ function createLife(el: HTMLCanvasElement) {
   fit()
   const n = w < 700 ? 1 : 1.7
   const many = <T,>(count: number, make: (i: number) => T) => Array.from({ length: Math.round(count * n) }, (_, i) => make(i))
-  const fall = many(22, (i) => ({ x: r(), y: r(), z: 0.45 + r() * r() * 1.1, s: r() * 9, kind: i % 4 }))
-  const flies = many(4, (i) => ({ s: r() * 90, z: 0.5 + r() * 0.5, kind: i % 3, x: r(), y: 0.45 + r() * 0.35 }))
-  const sparks = many(22, () => ({ x: r(), y: 0.45 + r() * 0.5, s: r() * 50, z: 0.5 + r() }))
-  const lamps = many(13, () => ({ x: r(), y: r(), z: 0.25 + r() * r() * 0.85, s: r() * 9 })).sort((a, b) => a.z - b.z)
+  const fall = many(12, (i) => ({ x: r(), y: r(), z: 0.45 + r() * r() * 1.1, s: r() * 9, kind: i % 4 }))
+  const flies = many(2, (i) => ({ s: r() * 90, z: 0.5 + r() * 0.5, kind: i % 3, x: r(), y: 0.45 + r() * 0.35 }))
+  const sparks = many(16, () => ({ x: r(), y: 0.45 + r() * 0.5, s: r() * 50, z: 0.5 + r() }))
+  const lamps = many(9, () => ({ x: r(), y: r(), z: 0.25 + r() * r() * 0.85, s: r() * 9 })).sort((a, b) => a.z - b.z)
 
   const drawLamp = (x: number, y: number, k: number, tilt: number, alpha: number) => {
     c.globalAlpha = alpha * 0.75
