@@ -7,6 +7,7 @@ import { serveStatic } from '@hono/node-server/serve-static'
 import { createApi } from './app.ts'
 import { openDb } from './db.ts'
 import { renderPage } from './page.ts'
+import { guestName } from '../src/wedding.ts'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
 const port = Number(process.env.UNDANGAN_PORT ?? 9280)
@@ -21,7 +22,7 @@ if (existsSync(indexPath)) {
   const version = existsSync(og) ? createHash('sha1').update(readFileSync(og)).digest('hex').slice(0, 8) : ''
   const page = (url: string) => {
     const u = new URL(url)
-    return renderPage(template, process.env.PUBLIC_URL ?? u.origin, u.searchParams.get('to') ?? '', version)
+    return renderPage(template, process.env.PUBLIC_URL ?? u.origin, guestName(u.search), version)
   }
   app.get('/', (c) => c.html(page(c.req.url)))
   app.get('/index.html', (c) => c.redirect('/'))

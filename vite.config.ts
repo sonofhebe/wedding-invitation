@@ -11,9 +11,8 @@ const cepat: Plugin = {
   apply: 'build',
   transformIndexHtml: {
     order: 'post',
-    handler: (_, { bundle }) => Object.values(bundle ?? {})
-      .filter((f) => f.type === 'chunk' && f.isDynamicEntry)
-      .map((f) => ({ tag: 'link', attrs: { rel: 'modulepreload', crossorigin: true, href: `/${f.fileName}` }, injectTo: 'head' as const })),
+    handler: (html, { bundle }) => html.replace('/* kode-3d */', Object.values(bundle ?? {})
+      .filter((f) => f.type === 'chunk' && f.isDynamicEntry).map((f) => `'/${f.fileName}'`).join(', ')),
   },
   closeBundle() {
     for (const f of ['tanaman', 'benda']) writeFileSync(`dist/aset/${f}.glb.br`, brotliCompressSync(readFileSync(`dist/aset/${f}.glb`)))

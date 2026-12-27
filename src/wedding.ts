@@ -58,3 +58,15 @@ export const wedding = {
 
 /** Foto cerita, atau foto langit bawaan bila kosong. */
 export const storyPhoto = (i: number) => wedding.story[i].photo || `/aset/foto-${(i % 3) + 1}.webp`
+
+/** Nama tamu dari alamat. Tanda & yang tidak ditulis %26 tetap dianggap bagian dari nama. */
+export function guestName(search: string) {
+  const parts = search.replace(/^\?/, '').split('&')
+  const at = parts.findIndex((p) => p.startsWith('to='))
+  if (at < 0) return ''
+  let end = at + 1
+  while (end < parts.length && !parts[end].includes('=')) end++
+  let name = parts.slice(at, end).join('&').slice(3).replace(/\+/g, ' ')
+  try { name = decodeURIComponent(name) } catch { /* alamat rusak, pakai apa adanya */ }
+  return name.replace(/\s+/g, ' ').replace(/[\s&]+$/, '').trim().slice(0, 60)
+}

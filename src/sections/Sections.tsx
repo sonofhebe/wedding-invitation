@@ -48,7 +48,7 @@ export function Couple() {
   )
 }
 
-export function Story({ flat }: { flat: boolean }) {
+export function Story() {
   return (
     <section aria-label="Cerita kami">
       {wedding.story.map((s, i) => (
@@ -61,11 +61,10 @@ export function Story({ flat }: { flat: boolean }) {
           className={`flex min-h-[115svh] overflow-x-clip items-end justify-center px-5 pb-[19svh] landscape:items-center landscape:px-[6vw] landscape:pb-0 ${i % 2 ? 'landscape:justify-end' : 'landscape:justify-start'}`}
         >
           <div data-muncul className="awan awan-tebal w-full max-w-md landscape:w-[38vw]">
-            {flat && <Photo src={storyPhoto(i)} alt={s.title} className="mb-5 max-h-[45svh] w-full rounded-2xl" />}
             <p className="font-semibold">{s.when}</p>
             <h2 className="mt-1 font-swash text-[clamp(2.1rem,1.6rem+2vw,3.4rem)] leading-[1.05] text-kamboja">{s.title}</h2>
             <p className="mt-3 text-[clamp(1.1rem,1.05rem+0.4vw,1.3rem)] leading-relaxed font-medium">{s.text}</p>
-            {!flat && <button type="button" onClick={() => openPhoto({ src: storyPhoto(i), alt: s.title })} aria-label={`Lihat foto: ${s.title}`} className="mt-1 min-h-11 cursor-pointer font-semibold text-kamboja underline decoration-1 underline-offset-4">Lihat foto</button>}
+            <button type="button" onClick={() => openPhoto({ src: storyPhoto(i), alt: s.title })} aria-label={`Lihat foto: ${s.title}`} className="mt-1 min-h-11 cursor-pointer font-semibold text-kamboja underline decoration-1 underline-offset-4">Lihat foto</button>
           </div>
         </article>
       ))}

@@ -220,9 +220,16 @@ export async function render(seconds: number) {
   return c.startRendering()
 }
 
+/** Unduh lagunya lebih awal, supaya langsung berbunyi saat undangan dibuka. */
+export function prepare() {
+  if (!file || audio) return
+  audio = Object.assign(new Audio(), { loop: true, volume: 0.7, preload: 'auto', src: file })
+  audio.load()
+}
+
 export function play() {
-  if (file) {
-    audio ??= Object.assign(new Audio(file), { loop: true, volume: 0.7 })
+  prepare()
+  if (audio) {
     return audio.play().then(() => true, () => false)
   }
   ctx ??= new AudioContext()

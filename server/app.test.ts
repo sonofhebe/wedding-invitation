@@ -2,6 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { createApi } from './app.ts'
 import { openDb } from './db.ts'
+import { guestName } from '../src/wedding.ts'
 import { renderPage } from './page.ts'
 
 const setup = () => {
@@ -70,6 +71,15 @@ test('halaman berikutnya tidak mengulang ucapan', async () => {
   const b = await wishes(`?before=${a.wishes.at(-1).id}`)
   assert.equal(a.wishes.length, 12)
   assert.equal(b.wishes.length, 3)
+})
+
+test('nama tamu dengan tanda & terbaca utuh', () => {
+  assert.equal(guestName('?to=Dewi%20&%20Suami'), 'Dewi & Suami')
+  assert.equal(guestName('?to=Dewi%20%26%20Suami&mode=0'), 'Dewi & Suami')
+  assert.equal(guestName('?mode=2&to=Dewi+&+Suami&fbclid=abc'), 'Dewi & Suami')
+  assert.equal(guestName('?to=Baday&'), 'Baday')
+  assert.equal(guestName('?to=100%'), '100%')
+  assert.equal(guestName('?mode=1'), '')
 })
 
 test('nama tamu di meta tag di-escape', () => {

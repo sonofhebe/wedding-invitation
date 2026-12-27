@@ -2,7 +2,9 @@ import { Component, lazy, type ReactNode, Suspense, useCallback, useEffect, useM
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { journey } from './state.ts'
-import { wedding } from './wedding.ts'
+import { guestName, wedding } from './wedding.ts'
+import { Amplop } from './Amplop.tsx'
+import { Taman2D } from './Taman2D.tsx'
 import { Nav } from './Nav.tsx'
 import { PhotoViewer } from './Foto.tsx'
 import { Loader } from './Loader.tsx'
@@ -17,7 +19,7 @@ ScrollTrigger.clearScrollMemory('manual')
 const Scene = lazy(() => import('./scene/Scene.tsx'))
 
 const hasWebGL = () => {
-  if (new URLSearchParams(location.search).get('kualitas') === '0') return false
+  if (new URLSearchParams(location.search).get('mode') === '0') return false
   try {
     return !!document.createElement('canvas').getContext('webgl2')
   } catch {
@@ -51,10 +53,7 @@ function readScroll() {
 }
 
 export function App() {
-  const guest = useMemo(
-    () => (new URLSearchParams(location.search).get('to') ?? '').replace(/\s+/g, ' ').trim().slice(0, 60),
-    [],
-  )
+  const guest = useMemo(() => guestName(location.search), [])
   const still = useMemo(() => matchMedia('(prefers-reduced-motion: reduce)').matches, [])
   const [webgl, setWebgl] = useState(hasWebGL)
   const [fonts, setFonts] = useState(false)
@@ -67,6 +66,7 @@ export function App() {
   const [blocked, setBlocked] = useState(false)
   const main = useRef<HTMLElement>(null)
   const cover = useRef<HTMLDivElement>(null)
+  const envelope = useRef<HTMLDivElement>(null)
   const heroTitle = useRef<HTMLHeadingElement>(null)
 
   // Amplop menggambar nama tamu ke tekstur, jadi font harus siap dulu
@@ -109,10 +109,12 @@ export function App() {
     void music.play().then((ok) => setBlocked(!ok))
   }
 
-  // Menggulir belum dianggap izin memutar suara oleh peramban, jadi musik menyusul di sentuhan pertama
+  useEffect(() => { if (ready) music.prepare() }, [ready])
+
+  // Roda tetikus belum dianggap izin memutar suara oleh peramban, jadi musik menyusul di klik pertama
   useEffect(() => {
     if (!blocked || !playing) return
-    const events = ['pointerup', 'touchend', 'keydown'] as const
+    const events = ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'] as const
     const retry = (e: Event) => {
       if ((e.target as Element).closest?.('.navbar-musik')) return // tombol musik mengurus dirinya sendiri
       void music.play().then((ok) => ok && setBlocked(false))
@@ -122,22 +124,23 @@ export function App() {
   }, [blocked, playing])
 
   // Menggulir, menggeser ke atas, atau menekan panah bawah juga membuka amplop
-  const canOpen = covered && !asked && (ready || !webgl)
+  const canOpen = covered && !asked && ready
   useEffect(() => {
     if (!canOpen) return
     let y = 0
     const wheel = (e: WheelEvent) => { if (!e.ctrlKey && e.deltaY > 0) open() }
     const start = (e: TouchEvent) => { y = e.touches[0].clientY }
-    const move = (e: TouchEvent) => { if (e.touches.length === 1 && y - e.touches[0].clientY > 24) open() }
+    // Dibuka saat jari diangkat, bukan saat bergerak: hanya itu yang dianggap izin memutar lagu
+    const end = (e: TouchEvent) => { if (!e.touches.length && y - e.changedTouches[0].clientY > 24) open() }
     const key = (e: KeyboardEvent) => { if (['ArrowDown', 'PageDown', 'End'].includes(e.key)) open() }
     addEventListener('wheel', wheel, { passive: true })
     addEventListener('touchstart', start, { passive: true })
-    addEventListener('touchmove', move, { passive: true })
+    addEventListener('touchend', end, { passive: true })
     addEventListener('keydown', key)
     return () => {
       removeEventListener('wheel', wheel)
       removeEventListener('touchstart', start)
-      removeEventListener('touchmove', move)
+      removeEventListener('touchend', end)
       removeEventListener('keydown', key)
     }
   }, [canOpen])
@@ -145,7 +148,7 @@ export function App() {
   // Amplop baru dibuka setelah semua isi taman siap
   useEffect(() => {
     if (!asked || opened) return
-    if (ready || !webgl) reveal()
+    if (ready) reveal()
   }, [asked, opened, ready, webgl])
 
   const reveal = () => {
@@ -155,9 +158,23 @@ export function App() {
       setCovered(false)
       requestAnimationFrame(() => heroTitle.current?.focus({ preventScroll: true }))
     }
-    if (still || !webgl) {
+    if (still) {
       Object.assign(journey, { seal: 1, flap: 1, letter: 1, away: 1, bloom: 1, enter: 1 })
       return done()
+    }
+    if (!webgl) {
+      Object.assign(journey, { seal: 1, flap: 1, letter: 1, away: 1, bloom: 1 })
+      const part = gsap.utils.selector(envelope)
+      gsap.timeline({ onComplete: done })
+        .to('[data-sampul]', { autoAlpha: 0, duration: 0.35 }, 0)
+        .to(part('[data-segel]'), { scale: 0, duration: 0.35, ease: 'back.in(2)' }, 0)
+        .to(part('[data-tutup]'), { rotateX: 180, duration: 0.65, ease: 'power2.inOut' }, 0.3)
+        .set(part('[data-tutup]'), { zIndex: 0 }, 0.65)
+        .to(part('[data-surat]'), { yPercent: -62, duration: 0.8, ease: 'power3.out' }, 0.85)
+        .to(envelope.current, { y: () => innerHeight * 0.75, rotate: -4, autoAlpha: 0, duration: 0.9, ease: 'power2.in' }, 1.9)
+        .to(journey, { enter: 1, duration: 2, ease: 'power2.inOut' }, 1.9)
+        .from('[data-hero]', { autoAlpha: 0, y: 28, duration: 0.9, stagger: 0.14, ease: 'power3.out' }, 2.9)
+      return
     }
     gsap.timeline({ onComplete: done })
       .to(cover.current, { autoAlpha: 0, duration: 0.4 }, 0)
@@ -192,54 +209,56 @@ export function App() {
   const onReady = useCallback(() => setReady(true), [])
   const onProgress = useCallback((v: number) => setProgress((p) => Math.max(p, v)), [])
   const onFail = useCallback(() => setWebgl(false), [])
-  const show3d = webgl && ready
+  const to = guest || 'Tamu undangan'
   const names = wedding.couple.short.join(' & ')
 
   return (
     <>
+      {!webgl && <Taman2D still={still} onReady={onReady} />}
       {webgl && fonts && (
         <div aria-hidden className={`pointer-events-none fixed inset-x-0 top-0 h-lvh transition-opacity duration-1000 ${ready ? 'opacity-100' : 'opacity-0'}`}>
           <Guard onFail={onFail}>
             <Suspense fallback={null}>
-              <Scene guest={guest || 'Tamu undangan'} still={still} onReady={onReady} onProgress={onProgress} />
+              <Scene guest={to} still={still} onReady={onReady} onProgress={onProgress} />
             </Suspense>
           </Guard>
         </div>
       )}
 
-      <Loader progress={fonts ? Math.max(progress, 0.05) : 0.02} done={ready || !webgl} onSkip={onFail} />
+      <Loader progress={fonts ? Math.max(progress, 0.05) : 0.02} done={ready} onSkip={onFail} />
 
       {covered && (
-        <div ref={cover} inert={webgl && !ready} className="fixed inset-0 z-20 flex flex-col items-center justify-between overflow-y-auto px-6 pt-[max(2rem,7svh)] pb-[max(1.75rem,7svh)] text-center">
-          <p className="font-display text-[clamp(1.35rem,1rem+2vw,2.25rem)] leading-tight">
+        <div ref={cover} inert={!ready} className="sampul fixed inset-0 z-20 flex flex-col items-center justify-between overflow-y-auto px-6 pt-[max(2rem,7svh)] pb-[max(1.75rem,7svh)] text-center">
+          <p data-sampul className="font-display text-[clamp(1.3rem,min(1rem+2vw,5.6svh),2.25rem)] leading-tight">
             Undangan pernikahan
             <br />
             {names}
           </p>
-          <p className={show3d ? 'sr-only' : 'max-w-full py-6'}>
-            Kepada
-            <br />
-            <span className="font-display text-4xl break-words">{guest || 'Tamu undangan'}</span>
-          </p>
-          <button type="button" className="ajakan kaca" onClick={open} disabled={asked}>
-            <svg viewBox="0 0 24 12" className="h-3 w-6" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="m5 9 7-6 7 6" /></svg>
-            <span className="hidden pointer-coarse:inline">Geser ke atas untuk membuka</span>
-            <span className="pointer-coarse:hidden">Gulir untuk membuka</span>
-          </button>
+          {webgl ? <p className="sr-only">Kepada {to}</p> : <Amplop ref={envelope} guest={to} />}
+          <div data-sampul className="flex shrink-0 flex-col items-center gap-3">
+            <button type="button" className="ajakan" onClick={open} disabled={asked}>
+              Buka undangan
+              <span className="ajakan-panah"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M12 19V5m-6 6 6-6 6 6" /></svg></span>
+            </button>
+            <p className="ajakan-petunjuk">
+              <span className="hidden pointer-coarse:inline">atau geser ke atas</span>
+              <span className="pointer-coarse:hidden">atau gulir ke bawah</span>
+            </p>
+          </div>
         </div>
       )}
 
       <main ref={main} inert={covered} className={`relative transition-opacity duration-500 ${opened ? '' : 'opacity-0'}`}>
         <Hero titleRef={heroTitle} />
         <Couple />
-        <Story flat={!webgl} />
+        <Story />
         <Event />
         <Wishes guest={guest} />
         {wedding.gifts.length > 0 && <Gifts />}
         <Closing />
       </main>
 
-      {!covered && <Nav still={still} playing={playing && !blocked} onMusic={toggleMusic} />}
+      {!covered && <Nav still={still} playing={playing && !blocked} waiting={playing && blocked} onMusic={toggleMusic} />}
       <PhotoViewer />
     </>
   )

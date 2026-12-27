@@ -11,17 +11,20 @@
       history.scrollRestoration = 'manual'
       if (location.hash) history.replaceState(null, '', location.pathname + location.search)
     </script>
-    <!-- Diunduh bersamaan dengan kode, supaya pemuat cepat selesai -->
-    <link rel="preload" as="fetch" href="/aset/tanaman.glb" crossorigin />
-    <link rel="preload" as="fetch" href="/aset/benda.glb" crossorigin />
-    <link rel="preload" as="image" href="/aset/aerial_grass_rock.webp" crossorigin />
-    <link rel="preload" as="image" href="/aset/aerial_grass_rock_n.webp" crossorigin />
-    <link rel="preload" as="image" href="/aset/grey_stone_path.webp" crossorigin />
-    <link rel="preload" as="image" href="/aset/grey_stone_path_n.webp" crossorigin />
-    <link rel="preload" as="image" href="/aset/gugus.webp" crossorigin />
-    <link rel="preload" as="image" href="/aset/bark_willow.webp" crossorigin />
-    <link rel="preload" as="image" href="/aset/bark_willow_n.webp" crossorigin />
-    <link rel="preload" as="image" href="/aset/kayu.webp" crossorigin />
+    <script>
+      // Isi taman 3D diunduh bersamaan dengan kode, supaya pemuat cepat selesai. Mode 0 tidak membutuhkannya
+      if (!/[?&]mode=0(&|$)/.test(location.search))
+        'tanaman.glb benda.glb aerial_grass_rock.webp aerial_grass_rock_n.webp grey_stone_path.webp grey_stone_path_n.webp gugus.webp bark_willow.webp bark_willow_n.webp kayu.webp'.split(' ')
+          .map(function (f) { return '/aset/' + f }).concat([/* kode-3d */]).forEach(function (url) {
+            var l = document.createElement('link')
+            var js = /js$/.test(url)
+            l.rel = js ? 'modulepreload' : 'preload'
+            if (!js) l.as = /glb$/.test(url) ? 'fetch' : 'image'
+            l.crossOrigin = ''
+            l.href = url
+            document.head.appendChild(l)
+          })
+    </script>
     <!--meta--><title>Undangan pernikahan</title><!--/meta-->
   </head>
   <body>

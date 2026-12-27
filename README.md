@@ -18,8 +18,8 @@ karya Pachelbel (bebas hak cipta) dari `src/music.ts`. Gambar pratinjau WhatsApp
 
     https://alamat-undangan/?to=Bapak%20Ahmad%20%26%20Keluarga
 
-Tanda `&` di dalam nama harus ditulis `%26`. Kualitas 3D dipilih otomatis; untuk mencoba manual
-tambahkan `&kualitas=` dengan angka `0` (tanpa 3D), `1` (ringan), `2` (sedang), atau `3` (tinggi).
+Tanda `&` di dalam nama sebaiknya ditulis `%26`, tetapi `&` biasa juga terbaca. Mode tampilan dipilih otomatis; untuk mencoba manual
+tambahkan `&mode=` dengan angka `0` (tanpa 3D, paling ringan), `1` (ringan), `2` (sedang), atau `3` (tinggi).
 
 ## Data tamu
 

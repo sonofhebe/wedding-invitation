@@ -135,10 +135,56 @@
   @keyframes foto-latar { from { opacity: 0; } }
   @keyframes foto-muncul { from { opacity: 0; transform: scale(0.92); } }
 
-  /* Ajakan membuka undangan */
-  .ajakan { @apply inline-flex min-h-14 shrink-0 cursor-pointer flex-col items-center justify-center rounded-full px-7 py-2.5 text-lg font-semibold disabled:opacity-60; }
-  .ajakan svg { animation: ajakan-naik 1.5s ease-in-out infinite; }
-  @keyframes ajakan-naik { 0%, 100% { transform: translateY(3px); opacity: 0.55; } 50% { transform: translateY(-3px); opacity: 1; } }
+  /* Ajakan membuka undangan. Geseran di sampul tidak menggulir, supaya dihitung sebagai sentuhan */
+  .sampul, .sampul * { touch-action: none; }
+  .ajakan {
+    @apply inline-flex min-h-14 cursor-pointer items-center gap-4 rounded-full py-1.5 pr-1.5 pl-7 text-lg font-semibold text-white transition-[scale,background-color] duration-200 active:scale-[0.97] disabled:cursor-default;
+    background: var(--color-kamboja);
+    box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.28), 0 14px 30px -10px rgb(70 5 40 / 0.65);
+  }
+  .ajakan:hover { background: #a01b51; }
+  .ajakan-panah { @apply grid size-11 place-items-center overflow-hidden rounded-full bg-white text-kamboja; }
+  .ajakan-panah svg { width: 1.35rem; animation: ajakan-naik 1.5s ease-in-out infinite; }
+  .ajakan-petunjuk { @apply font-medium text-white; text-shadow: 0 0 3px rgb(20 35 20 / 0.9), 0 1px 12px rgb(20 35 20 / 0.95); }
+  @keyframes ajakan-naik { 0%, 100% { transform: translateY(2px); } 50% { transform: translateY(-4px); } }
+
+  /* Musik menunggu izin peramban */
+  .navbar-ajak { @apply pointer-events-none absolute right-0 bottom-full mb-3 rounded-full bg-tinta px-4 py-2 text-sm font-semibold whitespace-nowrap text-white; animation: foto-muncul 0.35s; }
+  .navbar-musik-tunggu { animation: musik-denyut 1.4s ease-out infinite; }
+  @keyframes musik-denyut { from { box-shadow: 0 0 0 0 rgb(179 32 92 / 0.6); } to { box-shadow: 0 0 0 0.9rem rgb(179 32 92 / 0); } }
+
+  /* Taman tanpa 3D */
+  .latar { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(1.02); transform-origin: 50% 52%; will-change: transform, opacity; }
+  .latar-tegak { aspect-ratio: 780 / 1688; width: max(100vw, 100lvh * 780 / 1688); }
+  .latar-lebar { aspect-ratio: 16 / 9; width: max(100vw, 100lvh * 16 / 9); }
+  .latar-gapura { position: absolute; z-index: 15; left: 50%; bottom: 4lvh; width: min(150vw, 70lvh); max-width: none; transform: translateX(-50%); transform-origin: 50% 62%; }
+
+  @media (orientation: landscape) { .latar-gapura { width: 165lvh; bottom: -27lvh; } .amplop { width: min(84vw, 52svh, 30rem) !important; } }
+
+  .amplop {
+    position: relative;
+    flex-shrink: 0;
+    width: min(84vw, 58svh, 30rem);
+    aspect-ratio: 300 / 210;
+    container-type: inline-size;
+    perspective: 60rem;
+    filter: drop-shadow(0 24px 26px rgb(50 10 40 / 0.42));
+  }
+  .amplop-belakang { position: absolute; inset: 0; background: #6d1240; }
+  .amplop-surat { @apply absolute flex flex-col items-center justify-center text-center; inset: 5% 5% 8%; z-index: 1; background: #fff3f1; box-shadow: inset 0 0 0 1.4cqw #fff3f1, inset 0 0 0 1.8cqw #e8528a; }
+  .amplop-depan { position: absolute; inset: 0; z-index: 2; width: 100%; }
+  .amplop-depan path { filter: drop-shadow(0 -1px 3px rgb(50 0 22 / 0.5)); }
+  .amplop-nama { @apply absolute flex flex-col items-center justify-center text-center; inset: 64% 9% 4%; z-index: 3; color: #ffe9d6; }
+  .amplop-nama span { max-width: 100%; }
+  .amplop-tutup { position: absolute; inset: 0 0 auto; z-index: 4; transform-origin: top; }
+  .amplop-tutup svg { display: block; width: 100%; overflow: visible; filter: drop-shadow(0 3px 4px rgb(50 0 22 / 0.5)); }
+  .amplop-segel {
+    @apply absolute left-1/2 grid place-items-center;
+    top: 72%; width: 17cqw; height: 17cqw; margin-left: -8.5cqw; padding-top: 0.4cqw; border-radius: 47% 53% 50% 50% / 52% 48% 53% 47%;
+    color: #8a4d05; font-size: 5.4cqw; font-weight: 700; text-shadow: 0 1px 0 rgb(255 226 150 / 0.9);
+    background: radial-gradient(circle at 36% 28%, #ffd984, #dd9a28 45%, #b87411);
+    box-shadow: inset 0 0 0 1.5cqw rgb(255 214 120 / 0.35), inset 0 0 0 1.9cqw rgb(120 66 0 / 0.35), 0 3px 7px rgb(50 0 22 / 0.5);
+  }
 
   /* Cahaya pagi di sekitar nama, supaya terbaca di depan pohon */
   .nama-pagi { text-shadow: 0 0 3px rgb(255 248 244 / 0.75), 0 0 18px rgb(255 248 244 / 0.75), 0 0 44px rgb(255 248 244 / 0.7); }
@@ -181,9 +227,6 @@
 }
 
 @keyframes naik { from { opacity: 0; transform: translate(-50%, 150%); } }
-
-/* Tanpa WebGL: langit biasa yang mengikuti panjang halaman */
-.tanpa-3d main { background: linear-gradient(#6fb7c6, #d4f0e6 30%, #ff9d73 58%, #11163f 72%); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }

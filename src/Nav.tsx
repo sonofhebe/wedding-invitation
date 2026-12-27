@@ -35,7 +35,7 @@ function currentSection() {
   return { id: '', night: false }
 }
 
-export function Nav({ still, playing, onMusic }: { still: boolean; playing: boolean; onMusic: () => void }) {
+export function Nav({ still, playing, waiting, onMusic }: { still: boolean; playing: boolean; waiting: boolean; onMusic: () => void }) {
   const [at, setAt] = useState({ id: '', night: false })
   const list = useRef<HTMLUListElement>(null)
   const marker = useRef<HTMLLIElement>(null)
@@ -135,7 +135,8 @@ export function Nav({ still, playing, onMusic }: { still: boolean; playing: bool
           </li>
         ))}
       </ul>
-      <button type="button" onClick={onMusic} aria-pressed={playing} aria-label="Musik" title={playing ? 'Matikan musik' : 'Putar musik'} className="navbar-musik">
+      <button type="button" onClick={onMusic} aria-pressed={playing} aria-label="Musik" title={playing ? 'Matikan musik' : 'Putar musik'} className={`navbar-musik ${waiting ? 'navbar-musik-tunggu' : ''}`}>
+        {waiting && <span className="navbar-ajak">Klik untuk musik</span>}
         <Icon>
           <path d="M9 18V6l10-2v12" /><circle cx="6.5" cy="18" r="2.5" /><circle cx="16.5" cy="16" r="2.5" />
           {!playing && <path d="M3 3l18 18" />}

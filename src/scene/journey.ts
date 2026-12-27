@@ -118,9 +118,9 @@ function integratedGpu() {
   return /Intel(?!.*Arc)|Radeon(\(TM\))? (Vega \d+ )?Graphics|SwiftShader|llvmpipe/i.test(name)
 }
 
-/** ?kualitas=1 ringan, 2 sedang, 3 tinggi. Nilai 0 (tanpa 3D) ditangani di App.tsx. */
+/** ?mode=1 ringan, 2 sedang, 3 tinggi. Nilai 0 (tanpa 3D) ditangani di App.tsx. */
 export function pickQuality(): Quality {
-  const forced = new URLSearchParams(location.search).get('kualitas')
+  const forced = new URLSearchParams(location.search).get('mode')
   const nav = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } }
   const small = Math.min(screen.width, screen.height) < 700
   const weak = (nav.deviceMemory ?? 8) <= 3 || (nav.hardwareConcurrency ?? 8) <= 4 || !!nav.connection?.saveData
