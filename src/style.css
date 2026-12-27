@@ -15,7 +15,9 @@
 }
 
 @layer base {
-  html { -webkit-text-size-adjust: 100%; }
+  /* Scrollbar disembunyikan, halaman tetap bisa digulir */
+  html { -webkit-text-size-adjust: 100%; scrollbar-width: none; }
+  html::-webkit-scrollbar { display: none; }
   body {
     @apply font-sans text-tinta antialiased;
     background: linear-gradient(#6fb7c6, #ffe3da) fixed;
