@@ -9,7 +9,7 @@ export type StopKind = 'hero' | 'couple' | 'story' | 'event' | 'wishes' | 'gifts
 export const stops: StopKind[] = [
   'hero',
   'couple',
-  ...wedding.story.map(() => 'story' as const),
+  'story',
   'event',
   'wishes',
   ...(wedding.gifts.length ? (['gifts'] as const) : []),
@@ -56,18 +56,13 @@ export function blocked(x: number, z: number, margin = 0) {
   return props.some((p) => Math.hypot(x - p.x, z - p.z) < p.r)
 }
 export const pendopo = { x: pathX(zOf('event') - 10) - 9.5, z: zOf('event') - 10, yaw: 0.55 }
-/** Letak gapura foto: berselang-seling di kanan dan kiri jalan. */
-export const storySide = (i: number) => (i % 2 ? -1 : 1)
-export const storyX = (i: number) => pathX(stopZ(stops.indexOf('story') + i)) + storySide(i) * 1.95
-const props = wedding.story.map((_, i) => ({ x: storyX(i) + storySide(i) * 1.2, z: stopZ(stops.indexOf('story') + i) + 0.6, r: 2.1 }))
+/** Letak meja kopi di bagian cerita. */
+export const storyX = pathX(zOf('story')) + 1.95
+const props = [{ x: storyX + 0.6, z: zOf('story') + 0.8, r: 1.7 }]
 
 // Waktu hari di tiap perhentian: 0 pagi, 1 siang, 2 sore, 3 malam
 const timeOf: Record<StopKind, number> = { hero: 0, couple: 0.35, story: 1, event: 2, wishes: 3, gifts: 3, closing: 3 }
-const stopTime = stops.map((k, i) => {
-  if (k !== 'story') return timeOf[k]
-  const n = i - stops.indexOf('story')
-  return 0.7 + (0.85 * n) / Math.max(1, wedding.story.length - 1)
-})
+const stopTime = stops.map((k) => timeOf[k])
 
 export function timeAt(p: number) {
   const i = Math.min(Math.floor(p), stops.length - 2)

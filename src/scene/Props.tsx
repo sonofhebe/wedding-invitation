@@ -5,7 +5,7 @@ import {
   LineSegments, type Material, Mesh, MeshBasicMaterial, MeshStandardMaterial, type Object3D, RepeatWrapping, SphereGeometry, SRGBColorSpace, TorusGeometry, Vector2, Vector3,
 } from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
-import { groundY, light, pathX, pendopo, type Quality, seeded, stops, stopZ, storySide, storyX } from './journey.ts'
+import { groundY, light, pathX, pendopo, type Quality, seeded, stops, stopZ, storyX } from './journey.ts'
 import { type Part, useProps, useTextures } from './assets.ts'
 import { disposeTree, instances, inView, type Item, zone } from './instances.ts'
 import { headGeometry, tints } from './flowers.ts'
@@ -18,11 +18,11 @@ const zGifts = stops.includes('gifts') ? stopZ(stops.indexOf('gifts')) : null
 type V3 = [number, number, number]
 const LANTERN = 1.5
 
-/** Lentera di tepi jalan, dari teras cerita sampai penutup. */
+/** Lentera di tepi jalan, dari menjelang acara sampai penutup. */
 export const pathLanterns: V3[] = (() => {
   const out: V3[] = []
   let side = 1
-  for (let z = zStory - 27; z > stopZ(stops.length - 1) + 3; z -= 3.6) {
+  for (let z = zEvent + 12; z > stopZ(stops.length - 1) + 3; z -= 3.6) {
     const x = pathX(z) + side * 1.42
     out.push([x, groundY(x, z), z])
     side *= -1
@@ -178,10 +178,10 @@ export function Props({ quality, portrait }: { quality: Quality; portrait: boole
         }
       }))
 
-    // Cerita 1: meja kopi berdua
+    // Cerita: meja kopi berdua di tepi jalan
     {
       const z = zStory + (portrait ? 1.5 : 1)
-      const x = storyX(0) + storySide(0) * (portrait ? -0.1 : 0.15)
+      const x = storyX + (portrait ? -0.1 : 0.15)
       const y = groundY(x, z)
       const g = zone(z + 2, z - 2)
       const S = 0.62
@@ -206,33 +206,6 @@ export function Props({ quality, portrait }: { quality: Quality; portrait: boole
         c.traverse((o) => void (o.castShadow = cast))
         g.add(c)
       }
-      zones.push(g)
-    }
-
-    // Cerita 2: bebatuan berlumut, seperti di lereng gunung
-    if (stops.filter((s) => s === 'story').length > 1) {
-      const z = stopZ(stops.indexOf('story') + 1)
-      const g = zone(z + 5, z - 5)
-      const list: [string, number, number, number, number][] = [
-        ['01', 1.75, 0.5, 0.42, 0.4], ['02', 2.9, -0.9, 0.55, 2], ['04', 1.45, -1.3, 0.4, 4], ['05', 3.6, 1.1, 0.42, 1.2],
-        ['02', -4.2, -2.6, 0.5, 3], ['01', -5.2, -1, 0.62, 5], ['04', 0.75, 1.15, 0.16, 1],
-      ]
-      for (const [k, dx, dz, s, yaw] of list) {
-        const x = storyX(1) + storySide(1) * dx * (portrait && Math.abs(dx) < 2 ? 0.8 : 1)
-        g.add(put(parts[`rock_moss_set_01_rock${k}@0`], [x, groundY(x, z + dz) + 0.05, z + dz], yaw, s))
-      }
-      zones.push(g)
-    }
-
-    // Cerita 3: bangku teras
-    if (stops.filter((s) => s === 'story').length > 2) {
-      const z = stopZ(stops.indexOf('story') + 2) + (portrait ? 1.25 : 0.9)
-      const x = storyX(2) + storySide(2) * (portrait ? 0 : 0.1)
-      const g = zone(z + 2, z - 2)
-      const y = groundY(x, z)
-      g.add(put(parts['painted_wooden_bench@0'], [x, y, z], portrait ? 0 : -0.2, 1.05))
-      g.add(put(parts['wooden_lantern_01@0'], [x + 0.85, y, z + 0.15], 0.5, 1.1))
-      g.add(bouquet(x - 0.2, y + 0.5, z + 0.08, 9, 0.12, 0.55))
       zones.push(g)
     }
 

@@ -37,6 +37,9 @@ export const wedding = {
     { when: '2026', title: 'Satu pertanyaan, satu jawaban', text: 'Rizky bertanya di teras rumah. May menjawab sebelum kalimatnya selesai.', photo: '/foto/cerita-cincin.webp' },
   ],
 
+  /** Bingkai kosong di ujung cerita. Kosongkan `title` untuk menyembunyikan. */
+  storyEnd: { title: 'Foto berikutnya', text: 'Bingkai ini kami kosongkan untuk foto hari pernikahan kami, bersama Anda.' },
+
   /** Kosongkan array ini untuk menyembunyikan bagian tanda kasih. */
   gifts: [
     { bank: 'Bank Contoh', number: '1111 1111 11', holder: 'Rizky' },

@@ -1,7 +1,7 @@
 import { type ReactNode, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { ACESFilmicToneMapping, DefaultLoadingManager, type Mesh, Texture, MathUtils, type Object3D, type PerspectiveCamera, Vector3 } from 'three'
-import { type Quality, journey, pathX, pickQuality, type StopKind, stops, stopZ, storySide } from './journey.ts'
+import { type Quality, journey, pathX, pickQuality, type StopKind, stops, stopZ } from './journey.ts'
 import { foliageUniforms } from './foliage.ts'
 import { Arch, Garden } from './Garden.tsx'
 import { Trees } from './Trees.tsx'
@@ -9,20 +9,18 @@ import { Ponds } from './Water.tsx'
 import { Props } from './Props.tsx'
 import { Birds, Butterflies, Fireflies, Fireworks, Glows } from './Life.tsx'
 import { Sky } from './Sky.tsx'
-import { FallingPetals, Lanterns, Rings, StoryFrames } from './Details.tsx'
+import { FallingPetals, Lanterns, Rings } from './Details.tsx'
 import { Envelope } from './Envelope.tsx'
 import type { Species } from './flowers.ts'
 import { preloadAssets, useAllAssets } from './assets.ts'
-import { storyPhoto, wedding } from '../wedding.ts'
 
-const photos = wedding.story.map((_, i) => storyPhoto(i))
-preloadAssets(photos)
+preloadAssets()
 
 // half: setengah lebar objek yang harus muat di layar, look: tinggi titik pandang
 const views: Record<StopKind, { half: number; y: number; look: number; lookPortrait: number; dist: number }> = {
   hero: { half: 2, y: 1.5, look: 2.5, lookPortrait: 2.7, dist: 7 },
   couple: { half: 2, y: 1.7, look: 2.2, lookPortrait: 2.1, dist: 7.5 },
-  story: { half: 1.55, y: 1.75, look: 1.9, lookPortrait: 0.95, dist: 6 },
+  story: { half: 2, y: 1.6, look: 2.9, lookPortrait: 2.9, dist: 7 },
   event: { half: 2.5, y: 1.9, look: 2.3, lookPortrait: 0.5, dist: 7.2 },
   wishes: { half: 2, y: 1.6, look: 2.9, lookPortrait: 2.9, dist: 7 },
   gifts: { half: 2, y: 1.6, look: 2.9, lookPortrait: 2.9, dist: 7 },
@@ -43,16 +41,14 @@ function CameraRig({ still }: { still: boolean }) {
     const fov = portrait ? 58 : 46
     const tan = Math.tan((fov * Math.PI) / 360)
     // HP tegak memakai lookPortrait, tablet berada di antaranya
-    const lookY = (k: StopKind) => !portrait ? views[k].look : MathUtils.lerp(views[k].lookPortrait, views[k].look, MathUtils.clamp((aspect - 0.5) / 0.32, 0, k === 'story' ? 0 : 1))
+    const lookY = (k: StopKind) => !portrait ? views[k].look : MathUtils.lerp(views[k].lookPortrait, views[k].look, MathUtils.clamp((aspect - 0.5) / 0.32, 0, 1))
     return {
       fov,
       list: stops.map((k, i) => {
         const v = views[k]
         const z = stopZ(i)
-        // Foto cerita berada di tepi jalan; di layar tegak kamera menghadap ke sana
-        const side = k === 'story' && portrait ? storySide(i - stops.indexOf('story')) : 0
         const d = Math.max(v.dist, v.half / (tan * aspect))
-        return { pos: new Vector3(pathX(z + d) * 0.5 + pathX(z) * 0.5 + side * 0.95, v.y, z + d), look: new Vector3(pathX(z) + side * 1.95, lookY(k), z) }
+        return { pos: new Vector3(pathX(z + d) * 0.5 + pathX(z) * 0.5, v.y, z + d), look: new Vector3(pathX(z), lookY(k), z) }
       }),
     }
   }, [aspect, portrait])
@@ -133,7 +129,7 @@ function AdaptiveResolution({ max }: { max: number }) {
 const gateKinds: Species[] = ['mawar', 'kamboja', 'mawar', 'melati']
 
 function WhenLoaded({ children }: { children: ReactNode }) {
-  useAllAssets(photos)
+  useAllAssets()
   return children
 }
 
@@ -201,7 +197,6 @@ function World({ guest, quality, still, onReady, onProgress }: { guest: string; 
       <Ponds quality={quality} />
       <Props quality={quality} portrait={portrait} />
       <Arch position={[pathX(ze), 0, ze]} half={2.15} height={4.5} count={[150, 240, 360][quality.detail]} seed={77} kinds={gateKinds} quality={quality} />
-      <StoryFrames quality={quality} />
       <Lanterns count={quality.lanterns} still={still} portrait={portrait} />
       <Glows />
       <Rings />

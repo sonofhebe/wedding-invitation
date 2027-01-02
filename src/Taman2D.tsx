@@ -9,7 +9,7 @@ import { wedding } from './wedding.ts'
  * dan lentera digambar di kanvas 2D.
  */
 const scenes = [
-  'pembuka', 'mempelai', ...wedding.story.map((_, i) => `cerita-${(i % 3) + 1}`),
+  'pembuka', 'mempelai', 'cerita-1',
   'acara', 'kehadiran', ...(wedding.gifts.length ? ['kado'] : []), 'penutup',
 ]
 const evening = scenes.indexOf('acara')
@@ -64,8 +64,6 @@ export function Taman2D({ still, onReady }: { still: boolean; onReady: () => voi
       el, parts: [...el.querySelectorAll<HTMLElement>('[data-lapis]')].map((part) => ({ part, rate: depths[part.dataset.lapis as Depth] })),
     }))
     const gate = root.current!.querySelector<HTMLElement>('.latar-gapura')!
-    // Foto di halaman ikut bergeser sedikit lebih lambat daripada tulisannya
-    const floating = still ? [] : [...document.querySelectorAll<HTMLElement>('[data-laju]')].map((el) => ({ el, home: el.closest('[data-stop]')! }))
     const mist = root.current!.querySelector<HTMLElement>('.latar-kabut')!
     const life = still ? undefined : createLife(canvas.current!)
     const pointer = { x: 0, y: 0 }
@@ -89,8 +87,6 @@ export function Taman2D({ still, onReady }: { still: boolean; onReady: () => voi
       eased.x += (pointer.x - eased.x) * Math.min(1, dt * 3)
       eased.y += (pointer.y - eased.y) * Math.min(1, dt * 3)
       const h = root.current!.clientHeight
-      // Di layar tegak foto berada di bawah tulisan, jadi geserannya kecil supaya tidak menindih
-      const drift = innerWidth < innerHeight ? 0.05 : 0.14
       const enter = 1 - journey.enter
       layers.forEach(({ el, parts }, i) => {
         const d = p - i
@@ -109,10 +105,6 @@ export function Taman2D({ still, onReady }: { still: boolean; onReady: () => voi
       const from = Math.floor(p)
       mist.style.opacity = String(still ? 0 : smooth(1 - Math.abs(between - 0.5) / 0.2, 0, 0.7) * (journey.travel ? 0.75 : 1))
       mist.dataset.waktu = from >= evening ? 'malam' : from === evening - 1 ? 'sore' : 'siang'
-      for (const { el, home } of floating) {
-        const r = home.getBoundingClientRect()
-        if (r.bottom > -h * 0.3 && r.top < h * 1.3) el.style.translate = `0 ${(r.top + r.height / 2 - h / 2) * -drift}px`
-      }
       const e = journey.enter
       gate.style.visibility = e < 0.98 ? 'visible' : 'hidden'
       gate.style.opacity = String(1 - smooth(e, 0.45, 0.95))
@@ -123,7 +115,6 @@ export function Taman2D({ still, onReady }: { still: boolean; onReady: () => voi
     return () => {
       cancelAnimationFrame(raf)
       removeEventListener('pointermove', move)
-      floating.forEach(({ el }) => { el.style.translate = '' })
     }
   }, [still])
 

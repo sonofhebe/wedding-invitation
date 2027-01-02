@@ -9,7 +9,8 @@ import { Nav } from './Nav.tsx'
 import { PhotoViewer } from './Foto.tsx'
 import { Loader } from './Loader.tsx'
 import * as music from './music.ts'
-import { Closing, Couple, Event, FlatStory, Gifts, Hero, Story } from './sections/Sections.tsx'
+import { Closing, Couple, Event, Gifts, Hero } from './sections/Sections.tsx'
+import { Cerita } from './sections/Cerita.tsx'
 import { Wishes } from './sections/Wishes.tsx'
 
 gsap.registerPlugin(ScrollTrigger)
@@ -251,7 +252,7 @@ export function App() {
       <main ref={main} inert={covered} className={`relative transition-opacity duration-500 ${opened ? '' : 'opacity-0'}`}>
         <Hero titleRef={heroTitle} />
         <Couple />
-        {webgl ? <Story /> : <FlatStory />}
+        <Cerita still={still} />
         <Event />
         <Wishes guest={guest} />
         {wedding.gifts.length > 0 && <Gifts />}

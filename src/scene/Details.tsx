@@ -1,16 +1,11 @@
 import { useEffect, useMemo, useRef } from 'react'
-import { type ThreeEvent, useFrame, useLoader, useThree } from '@react-three/fiber'
-import { openPhoto } from '../Foto.tsx'
+import { useFrame, useThree } from '@react-three/fiber'
 import {
   AdditiveBlending, BufferAttribute, BufferGeometry, Color, DoubleSide, type Group, type InstancedMesh, LatheGeometry,
-  MathUtils, MeshBasicMaterial, Object3D, PMREMGenerator, type Points, ShaderMaterial, SRGBColorSpace, TextureLoader, Vector2,
+  MathUtils, MeshBasicMaterial, Object3D, PMREMGenerator, type Points, ShaderMaterial, Vector2,
 } from 'three'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
-import { storyPhoto, wedding } from '../wedding.ts'
-import { journey, light, pathX, type Quality, seeded, stops, stopZ, storyX } from './journey.ts'
-import { useTextures } from './assets.ts'
-import { Arch } from './Garden.tsx'
-import type { Species } from './flowers.ts'
+import { journey, light, pathX, seeded, stops, stopZ } from './journey.ts'
 import { foliageUniforms as wind } from './foliage.ts'
 
 /** Kelopak gugur. Dianimasikan di shader dan selalu mengitari kamera. */
@@ -143,82 +138,6 @@ export function Lanterns({ count, still, portrait }: { count: number; still: boo
       <instancedMesh ref={mesh} args={[data.g, data.body, count]} frustumCulled={false} />
       <points ref={glow} geometry={data.pts} material={data.mat} frustumCulled={false} />
     </>
-  )
-}
-
-const frameKinds: Species[][] = [['mawar', 'melati', 'kamboja'], ['kamboja', 'melati', 'lavender'], ['mawar', 'kamboja']]
-
-/** Foto cerita, tergantung di gapura kecil sepanjang jalan. */
-export function StoryFrames({ quality }: { quality: Quality }) {
-  const first = stops.indexOf('story')
-  return wedding.story.map((s, i) => {
-    const z = stopZ(first + i)
-    const x = storyX(i)
-    return (
-      <group key={i}>
-        <Arch position={[x, 0, z]} half={1.25} height={3.45} count={[70, 110, 170][quality.detail]} seed={40 + i} kinds={frameKinds[i % 3]} quality={quality} />
-        <Frame position={[x, 3.05, z]} src={storyPhoto(i)} alt={s.title} index={i} />
-      </group>
-    )
-  })
-}
-
-/** Tekanan di kartu, menu, atau jendela foto bukan untuk bingkai di belakangnya. */
-const onGarden = (e: ThreeEvent<MouseEvent | PointerEvent>) =>
-  journey.enter > 0.95 && e.distance < 16 && !(e.nativeEvent.target as Element).closest?.('.kaca, .kaca-malam, .awan, nav, button, a, dialog')
-
-function Frame({ position, src, alt, index }: { position: [number, number, number]; src: string; alt: string; index: number }) {
-  const swing = useRef<Group>(null)
-  const photo = useLoader(TextureLoader, src)
-  const { kayu } = useTextures(['kayu'])
-  useMemo(() => {
-    photo.colorSpace = SRGBColorSpace
-    photo.anisotropy = 8
-    // Potong tengah, jadi foto ukuran apa pun tidak gepeng
-    const img = photo.image as { width: number; height: number }
-    const k = img.width / img.height / (1.24 / 1.5)
-    photo.repeat.set(k > 1 ? 1 / k : 1, k > 1 ? 1 : k)
-    photo.offset.set((1 - photo.repeat.x) / 2, (1 - photo.repeat.y) / 2)
-  }, [photo])
-  useFrame(({ camera }) => {
-    const g = swing.current!
-    g.visible = camera.position.z > position[2] - 1 && camera.position.z < position[2] + 50
-    g.rotation.z = Math.sin(wind.uWind.value * 0.7 + index) * 0.02
-  })
-  const wood = <meshStandardMaterial map={kayu} color="#d8b79a" roughness={0.6} />
-  return (
-    <group
-      ref={swing}
-      position={position}
-      onClick={(e) => {
-        if (e.delta > 8 || !swing.current!.visible || !onGarden(e)) return
-        e.stopPropagation()
-        openPhoto({ src, alt })
-      }}
-      onPointerMove={(e) => { document.body.style.cursor = swing.current!.visible && onGarden(e) ? 'zoom-in' : '' }}
-      onPointerOut={() => { document.body.style.cursor = '' }}
-    >
-      {[-0.5, 0.5].map((x) => (
-        <mesh key={x} position={[x, -0.18, 0]}>
-          <cylinderGeometry args={[0.009, 0.009, 0.62, 6]} />
-          <meshStandardMaterial color="#c9a878" roughness={1} />
-        </mesh>
-      ))}
-      {([[0, -0.46, 1.6, 0.1], [0, -2.18, 1.6, 0.1], [-0.75, -1.32, 0.1, 1.64], [0.75, -1.32, 0.1, 1.64]] as const).map(([x, y, w, h], i) => (
-        <mesh key={i} position={[x, y, 0]} castShadow receiveShadow>
-          <boxGeometry args={[w, h, 0.075]} />
-          {wood}
-        </mesh>
-      ))}
-      <mesh position={[0, -1.32, -0.01]}>
-        <boxGeometry args={[1.42, 1.64, 0.02]} />
-        <meshStandardMaterial color="#fffaf4" roughness={0.9} />
-      </mesh>
-      <mesh position={[0, -1.32, 0.012]}>
-        <planeGeometry args={[1.24, 1.5]} />
-        <meshStandardMaterial map={photo} emissiveMap={photo} emissive="#ffffff" emissiveIntensity={0.42} roughness={0.35} />
-      </mesh>
-    </group>
   )
 }
 

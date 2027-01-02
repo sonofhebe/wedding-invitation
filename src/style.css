@@ -166,9 +166,36 @@
   .latar-kabut[data-waktu='sore'] { --k: 240 196 170; }
   .latar-kabut[data-waktu='malam'] { --k: 22 26 78; }
 
-  /* Foto cerita di mode tanpa 3D: selembar cetakan yang tergeletak ringan di depan langit */
-  .cetakan { padding: 0.6rem; background: #fffdfb; border-radius: 0.35rem; box-shadow: 0 1px 2px rgb(40 15 45 / 0.25), 0 26px 44px -18px rgb(40 15 45 / 0.5); }
-  .cetakan > button { width: 100%; height: 100%; border-radius: 0.15rem; }
+  /* Cerita: foto dijepit di tali lampu. Panggungnya diam, talinya bergeser mengikuti --pos */
+  .jemuran {
+    --lebar: min(76vw, 47svh, 27rem);
+    --langkah: calc(var(--lebar) + 1.4rem);
+    --kendur: 9rem;
+    --tali: 21svh;
+    position: sticky; top: 0; height: 100svh; overflow: clip; touch-action: pan-y;
+  }
+  .jemuran-judul { @apply absolute inset-x-0 px-5 text-center font-swash text-kamboja; top: max(1.75rem, 5.5svh); font-size: clamp(2.3rem, min(1.7rem + 2.6vw, 7svh), 3.8rem); line-height: 1.05; }
+  .jemuran-tali { position: absolute; left: 50%; top: calc(var(--tali) - var(--kendur)); transform: translate3d(calc(var(--langkah) * var(--pos, 0) * -1), 0, 0); will-change: transform; }
+  .jemuran-tali > svg { position: absolute; top: 0; height: var(--kendur); max-width: none; overflow: visible; }
+  .jemuran-tali > svg path { fill: none; stroke: #4b3a33; stroke-width: 2.2px; vector-effect: non-scaling-stroke; }
+  .jemuran-lampu { position: absolute; width: 0.7rem; height: 1rem; margin: 0.15rem 0 0 -0.35rem; border-radius: 45% 45% 50% 50%; background: radial-gradient(circle at 50% 60%, #fffdf0, #ffd685 60%, #f0a63a); box-shadow: 0 -0.25rem 0 -0.12rem #4b3a33, 0 0 0.9rem 0.25rem rgb(255 205 110 / 0.75); }
+  .jemuran-foto { position: absolute; width: var(--lebar); margin-left: calc(var(--lebar) / -2); }
+  .jemuran-ayun { transform-origin: 50% 0; will-change: rotate; }
+  .jemuran-jepit { position: absolute; z-index: 1; left: 50%; top: -0.85rem; height: 2.6rem; margin-left: -0.47rem; filter: drop-shadow(0 2px 2px rgb(40 15 45 / 0.35)); }
+  .jemuran-kertas { padding: 0.7rem; background: #fffdfb; border-radius: 0.3rem; box-shadow: 0 1px 2px rgb(40 15 45 / 0.25), 0 26px 44px -18px rgb(40 15 45 / 0.5); }
+  .jemuran-kertas > :first-child { aspect-ratio: 1; max-height: calc(79svh - 18.7rem); width: 100%; overflow: hidden; border-radius: 0.15rem; }
+  .jemuran-kosong { display: grid; place-items: center; border: 2px dashed rgb(147 15 71 / 0.35); background: #fdeeee; }
+  .jemuran-kosong span { @apply text-center font-swash text-kamboja; max-width: 6em; font-size: clamp(1.8rem, 5svh, 2.6rem); line-height: 1.1; }
+  .jemuran-tulisan { padding: 0.8rem 0.4rem 0.5rem; text-align: center; line-height: 1.45; }
+  .jemuran-tulisan h3 { @apply font-swash; margin: 0.1rem 0 0.35rem; color: #930f47; font-size: clamp(1.4rem, 3.5svh, 1.8rem); line-height: 1.1; }
+  @media (orientation: landscape) { .jemuran { --langkah: calc(var(--lebar) + 5.5vw); } }
+  /* HP rebah: tulisan di samping foto */
+  @media (orientation: landscape) and (max-height: 540px) {
+    .jemuran { --lebar: min(62vw, 30rem); --kendur: 5rem; --tali: 23svh; }
+    .jemuran-judul { top: 0.6rem; font-size: 1.9rem; }
+    .jemuran-kertas { display: grid; grid-template-columns: auto 1fr; align-items: center; }
+    .jemuran-kertas > :first-child { width: 48svh; max-height: 48svh; }
+  }
   .latar-gapura { position: absolute; z-index: 15; left: 50%; bottom: 4lvh; width: min(150vw, 70lvh); max-width: none; transform: translateX(-50%); transform-origin: 50% 62%; }
 
   @media (orientation: landscape) { .latar-gapura { width: 165lvh; bottom: -27lvh; } .amplop { width: min(84vw, 52svh, 30rem) !important; } }
