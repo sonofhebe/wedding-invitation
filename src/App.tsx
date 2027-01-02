@@ -9,8 +9,8 @@ import { Nav } from './Nav.tsx'
 import { PhotoViewer } from './Foto.tsx'
 import { Loader } from './Loader.tsx'
 import * as music from './music.ts'
-import { Closing, Couple, Event, Gifts, Hero } from './sections/Sections.tsx'
-import { Cerita } from './sections/Cerita.tsx'
+import { Closing, Couple, Event, Gifts, Hero, Verses } from './sections/Sections.tsx'
+import { Galeri } from './sections/Galeri.tsx'
 import { Wishes } from './sections/Wishes.tsx'
 
 gsap.registerPlugin(ScrollTrigger)
@@ -110,7 +110,8 @@ export function App() {
     void music.play().then((ok) => setBlocked(!ok))
   }
 
-  useEffect(() => { if (ready) music.prepare() }, [ready])
+  // Tanpa 3D tidak ada unduhan besar lain, jadi lagu bisa diambil sejak awal
+  useEffect(() => { if (ready || !webgl) music.prepare() }, [ready, webgl])
 
   // Roda tetikus belum dianggap izin memutar suara oleh peramban, jadi musik menyusul di klik pertama
   useEffect(() => {
@@ -252,7 +253,8 @@ export function App() {
       <main ref={main} inert={covered} className={`relative transition-opacity duration-500 ${opened ? '' : 'opacity-0'}`}>
         <Hero titleRef={heroTitle} />
         <Couple />
-        <Cerita still={still} />
+        {wedding.verses.length > 0 && <Verses />}
+        {wedding.gallery.length > 0 && <Galeri />}
         <Event />
         <Wishes guest={guest} />
         {wedding.gifts.length > 0 && <Gifts />}

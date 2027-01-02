@@ -5,11 +5,12 @@ import { wedding } from '../wedding.ts'
  * Perjalanan kamera. Satu "perhentian" untuk tiap bagian halaman yang punya
  * atribut data-stop, urutannya sama.
  */
-export type StopKind = 'hero' | 'couple' | 'story' | 'event' | 'wishes' | 'gifts' | 'closing'
+export type StopKind = 'hero' | 'couple' | 'verses' | 'gallery' | 'event' | 'wishes' | 'gifts' | 'closing'
 export const stops: StopKind[] = [
   'hero',
   'couple',
-  'story',
+  ...(wedding.verses.length ? (['verses'] as const) : []),
+  ...(wedding.gallery.length ? (['gallery'] as const) : []),
   'event',
   'wishes',
   ...(wedding.gifts.length ? (['gifts'] as const) : []),
@@ -52,16 +53,12 @@ export function blocked(x: number, z: number, margin = 0) {
   if (Math.abs(dx) < 1.25 + margin || pondAt(x, z) > 0.02) return true
   const e = z - zOf('event')
   if (e > 0.6 && e < 5.6 && Math.abs(dx) < 4.6) return true // kursi tamu
-  if (Math.hypot(x - pendopo.x, z - pendopo.z) < 6.6) return true
-  return props.some((p) => Math.hypot(x - p.x, z - p.z) < p.r)
+  return Math.hypot(x - pendopo.x, z - pendopo.z) < 6.6
 }
 export const pendopo = { x: pathX(zOf('event') - 10) - 9.5, z: zOf('event') - 10, yaw: 0.55 }
-/** Letak meja kopi di bagian cerita. */
-export const storyX = pathX(zOf('story')) + 1.95
-const props = [{ x: storyX + 0.6, z: zOf('story') + 0.8, r: 1.7 }]
 
 // Waktu hari di tiap perhentian: 0 pagi, 1 siang, 2 sore, 3 malam
-const timeOf: Record<StopKind, number> = { hero: 0, couple: 0.35, story: 1, event: 2, wishes: 3, gifts: 3, closing: 3 }
+const timeOf: Record<StopKind, number> = { hero: 0, couple: 0.35, verses: 0.75, gallery: 1.2, event: 2, wishes: 3, gifts: 3, closing: 3 }
 const stopTime = stops.map((k) => timeOf[k])
 
 export function timeAt(p: number) {

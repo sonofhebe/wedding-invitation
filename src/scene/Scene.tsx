@@ -20,7 +20,8 @@ preloadAssets()
 const views: Record<StopKind, { half: number; y: number; look: number; lookPortrait: number; dist: number }> = {
   hero: { half: 2, y: 1.5, look: 2.5, lookPortrait: 2.7, dist: 7 },
   couple: { half: 2, y: 1.7, look: 2.2, lookPortrait: 2.1, dist: 7.5 },
-  story: { half: 2, y: 1.6, look: 2.9, lookPortrait: 2.9, dist: 7 },
+  verses: { half: 2, y: 1.6, look: 2.9, lookPortrait: 2.9, dist: 7 },
+  gallery: { half: 2, y: 1.6, look: 2.9, lookPortrait: 2.9, dist: 7 },
   event: { half: 2.5, y: 1.9, look: 2.3, lookPortrait: 0.5, dist: 7.2 },
   wishes: { half: 2, y: 1.6, look: 2.9, lookPortrait: 2.9, dist: 7 },
   gifts: { half: 2, y: 1.6, look: 2.9, lookPortrait: 2.9, dist: 7 },

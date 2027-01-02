@@ -1,18 +1,17 @@
 import { useEffect, useMemo } from 'react'
 import { useFrame } from '@react-three/fiber'
 import {
-  BoxGeometry, BufferAttribute, BufferGeometry, CanvasTexture, CircleGeometry, Color, CylinderGeometry, Group, LatheGeometry, LineBasicMaterial,
-  LineSegments, type Material, Mesh, MeshBasicMaterial, MeshStandardMaterial, type Object3D, RepeatWrapping, SphereGeometry, SRGBColorSpace, TorusGeometry, Vector2, Vector3,
+  BoxGeometry, BufferAttribute, BufferGeometry, CanvasTexture, Color, CylinderGeometry, Group, LineBasicMaterial,
+  LineSegments, type Material, Mesh, MeshBasicMaterial, MeshStandardMaterial, type Object3D, RepeatWrapping, SphereGeometry, SRGBColorSpace, TorusGeometry, Vector3,
 } from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
-import { groundY, light, pathX, pendopo, type Quality, seeded, stops, stopZ, storyX } from './journey.ts'
+import { groundY, light, pathX, pendopo, type Quality, seeded, stops, stopZ } from './journey.ts'
 import { type Part, useProps, useTextures } from './assets.ts'
 import { disposeTree, instances, inView, type Item, zone } from './instances.ts'
 import { headGeometry, tints } from './flowers.ts'
 import { foliageMaterial } from './foliage.ts'
 
 const zEvent = stopZ(stops.indexOf('event'))
-const zStory = stopZ(stops.indexOf('story'))
 const zGifts = stops.includes('gifts') ? stopZ(stops.indexOf('gifts')) : null
 
 type V3 = [number, number, number]
@@ -177,37 +176,6 @@ export function Props({ quality, portrait }: { quality: Quality; portrait: boole
           quat: new Mesh().quaternion.setFromUnitVectors(new Vector3(0, 1, 0), dir), tint: tints.mawar[[0, 1, 2, 5, 4][i % 5]],
         }
       }))
-
-    // Cerita: meja kopi berdua di tepi jalan
-    {
-      const z = zStory + (portrait ? 1.5 : 1)
-      const x = storyX + (portrait ? -0.1 : 0.15)
-      const y = groundY(x, z)
-      const g = zone(z + 2, z - 2)
-      const S = 0.62
-      const top = y + 1.01 * S
-      g.add(put(parts['round_wooden_table_01@0'], [x, y, z], 0.4, S))
-      if (!portrait) g.add(put(parts['painted_wooden_chair_01@0'], [x - 0.95, y, z + 0.1], 1.45, 0.95), put(parts['painted_wooden_chair_01@0'], [x + 0.85, y, z + 0.35], -1.75, 0.95))
-      g.add(put(parts['ceramic_vase_01@0'], [x, top, z - 0.12], 0, 0.62))
-      g.add(bouquet(x, top + 0.22, z - 0.12, 11, 0.15, 0.55))
-      const porcelain = new MeshStandardMaterial({ color: '#f7f1ea', roughness: 0.22 })
-      const coffee = new MeshStandardMaterial({ color: '#2a1208', roughness: 0.12 })
-      const cup = new LatheGeometry([[0, 0], [0.03, 0], [0.034, 0.008], [0.05, 0.04], [0.056, 0.075], [0.052, 0.075], [0.045, 0.04], [0, 0.012]].map(([a, b]) => new Vector2(a, b)), 28)
-      const saucer = new LatheGeometry([[0, 0], [0.05, 0.002], [0.092, 0.014], [0.09, 0.018], [0.045, 0.008], [0, 0.008]].map(([a, b]) => new Vector2(a, b)), 28)
-      for (const s of [-1, 1]) {
-        const c = new Group()
-        const liquid = new Mesh(new CircleGeometry(0.05, 24).rotateX(-Math.PI / 2).translate(0, 0.066, 0), coffee)
-        const ear = new Mesh(new TorusGeometry(0.022, 0.006, 8, 16), porcelain)
-        ear.position.set(0.068, 0.042, 0)
-        c.add(new Mesh(cup, porcelain), new Mesh(saucer, porcelain), liquid, ear)
-        c.position.set(x + s * 0.24, top, z + 0.16)
-        c.rotation.y = s
-        c.scale.setScalar(1.25)
-        c.traverse((o) => void (o.castShadow = cast))
-        g.add(c)
-      }
-      zones.push(g)
-    }
 
     // Acara: kursi tamu menghadap gapura, pendopo di kejauhan
     {

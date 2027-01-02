@@ -5,11 +5,11 @@ import { wedding } from './wedding.ts'
 
 const items = [
   { id: 'mempelai', label: 'Mempelai', icon: <path d="M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.4 4.2 4.2 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z" /> },
-  { id: 'cerita', label: 'Cerita', icon: <><path d="M12 6.5C10 5 7 4.5 4 5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5z" /><path d="M12 6.5v13" /></> },
+  { id: 'galeri', label: 'Galeri', icon: <><rect x="3.5" y="5" width="17" height="14" rx="3" /><path d="m4 16.5 4.5-4.5 3.5 3.5 3-3 5 5" /><circle cx="15.5" cy="9" r="1.3" /></> },
   { id: 'acara', label: 'Acara', icon: <><rect x="4" y="5.5" width="16" height="14.5" rx="3" /><path d="M4 10.5h16M8.5 3.5v4M15.5 3.5v4" /></> },
   { id: 'kehadiran', label: 'Hadir', icon: <><path d="M8 4h8l2 9.5a6 6 0 0 1-12 0z" /><path d="M12 20v1.5M12 10c1.5 1.6 1.5 4 0 4.5-1.5-.5-1.5-2.9 0-4.5z" /></> },
   { id: 'kado', label: 'Kado', icon: <><rect x="4.5" y="11" width="15" height="9" rx="1.5" /><path d="M3.5 7.5h17V11h-17zM12 7.5V20M12 7.5C10 3 6 4 8 7.5M12 7.5C14 3 18 4 16 7.5" /></> },
-].filter((i) => i.id !== 'kado' || wedding.gifts.length > 0)
+].filter((i) => (i.id !== 'kado' || wedding.gifts.length > 0) && (i.id !== 'galeri' || wedding.gallery.length > 0))
 
 /** Posisi perjalanan untuk tiap posisi scroll, dihitung dari titik tengah semua bagian. */
 function stopMap() {

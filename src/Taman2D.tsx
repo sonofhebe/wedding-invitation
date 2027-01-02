@@ -9,7 +9,7 @@ import { wedding } from './wedding.ts'
  * dan lentera digambar di kanvas 2D.
  */
 const scenes = [
-  'pembuka', 'mempelai', 'cerita-1',
+  'pembuka', 'mempelai', ...(wedding.verses.length ? ['ayat'] : []), ...(wedding.gallery.length ? ['galeri'] : []),
   'acara', 'kehadiran', ...(wedding.gifts.length ? ['kado'] : []), 'penutup',
 ]
 const evening = scenes.indexOf('acara')

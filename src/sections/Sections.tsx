@@ -48,6 +48,23 @@ export function Couple() {
   )
 }
 
+export function Verses() {
+  return (
+    <section data-stop data-nav="mempelai" aria-label="Doa dan ayat" className="ayat">
+      <img src="/aset/latar/gapura.webp" alt="" className="ayat-gapura" />
+      {wedding.verses.map((v) => (
+        <figure key={v.source} data-muncul className="awan awan-tebal">
+          <blockquote>
+            <p lang="ar" dir="rtl" className="ayat-arab">{v.arabic}</p>
+            <p className="mt-3 leading-relaxed font-medium">{v.meaning}</p>
+          </blockquote>
+          <figcaption className="mt-2 font-semibold text-kamboja">{v.source}</figcaption>
+        </figure>
+      ))}
+    </section>
+  )
+}
+
 const calendarUrl = (e: (typeof wedding.events)[number]) => {
   const t = (s: string) => new Date(s).toISOString().replace(/[-:]|\.\d{3}/g, '')
   return `https://calendar.google.com/calendar/render?${new URLSearchParams({

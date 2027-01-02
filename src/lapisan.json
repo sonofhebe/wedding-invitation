@@ -1,102 +1,32 @@
-{
- "acara-lebar-darat": [
-  0,
-  100
- ],
- "acara-lebar-depan": null,
- "acara-tegak-darat": [
-  17.36,
-  82.64
- ],
- "acara-tegak-depan": null,
- "cerita-1-lebar-darat": [
-  43.67,
-  56.33
- ],
- "cerita-1-lebar-depan": [
-  81.26,
-  18.74
- ],
- "cerita-1-tegak-darat": [
-  37.4,
-  62.6
- ],
- "cerita-1-tegak-depan": [
-  68.67,
-  24.17
- ],
- "kado-lebar-darat": [
-  1.63,
-  98.37
- ],
- "kado-lebar-depan": [
-  66.19,
-  33.81
- ],
- "kado-tegak-darat": [
-  23.04,
-  76.96
- ],
- "kado-tegak-depan": [
-  64.3,
-  34.59
- ],
- "kehadiran-lebar-darat": [
-  0,
-  100
- ],
- "kehadiran-lebar-depan": [
-  65.78,
-  34.22
- ],
- "kehadiran-tegak-darat": [
-  31.26,
-  68.74
- ],
- "kehadiran-tegak-depan": [
-  65.19,
-  34.81
- ],
- "mempelai-lebar-darat": [
-  16.61,
-  83.39
- ],
- "mempelai-lebar-depan": null,
- "mempelai-tegak-darat": [
-  27.57,
-  72.43
- ],
- "mempelai-tegak-depan": null,
- "pembuka-lebar-darat": [
-  0,
-  100
- ],
- "pembuka-lebar-depan": [
-  58.72,
-  41.28
- ],
- "pembuka-tegak-darat": [
-  32.06,
-  67.94
- ],
- "pembuka-tegak-depan": [
-  59.02,
-  40.98
- ],
- "penutup-lebar-darat": [
-  17.06,
-  82.94
- ],
- "penutup-lebar-depan": [
-  82.53,
-  17.47
- ],
- "penutup-tegak-darat": [
-  22.74,
-  77.26
- ],
- "penutup-tegak-depan": [
-  82.3,
-  12.44
- ]
-}
+{"acara-lebar-darat":[0,100],
+"acara-lebar-depan":null,
+"acara-tegak-darat":[17.36,82.64],
+"acara-tegak-depan":null,
+"ayat-lebar-darat":[43.67,56.33],
+"ayat-lebar-depan":[81.26,18.74],
+"ayat-tegak-darat":[37.4,62.6],
+"ayat-tegak-depan":[68.67,24.17],
+"kado-lebar-darat":[1.63,98.37],
+"kado-lebar-depan":[66.19,33.81],
+"kado-tegak-darat":[23.04,76.96],
+"kado-tegak-depan":[64.3,34.59],
+"kehadiran-lebar-darat":[0,100],
+"kehadiran-lebar-depan":[65.78,34.22],
+"kehadiran-tegak-darat":[31.26,68.74],
+"kehadiran-tegak-depan":[65.19,34.81],
+"mempelai-lebar-darat":[16.61,83.39],
+"mempelai-lebar-depan":null,
+"mempelai-tegak-darat":[27.57,72.43],
+"mempelai-tegak-depan":null,
+"pembuka-lebar-darat":[0,100],
+"pembuka-lebar-depan":[58.72,41.28],
+"pembuka-tegak-darat":[32.06,67.94],
+"pembuka-tegak-depan":[59.02,40.98],
+"penutup-lebar-darat":[17.06,82.94],
+"penutup-lebar-depan":[82.53,17.47],
+"penutup-tegak-darat":[22.74,77.26],
+"penutup-tegak-depan":[82.3,12.44],
+"galeri-lebar-darat":[43.77,56.23],
+"galeri-lebar-depan":[80.95,19.05],
+"galeri-tegak-darat":[34.55,65.45],
+"galeri-tegak-depan":[69.22,30.78]}

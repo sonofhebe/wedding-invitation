@@ -4,4 +4,4 @@ data
 *.log
 aset-mentah
 .env.local
-/public/musik/wedding-music.mp3
+/public/musik/wedding-music*.mp3

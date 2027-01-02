@@ -10,7 +10,7 @@ Vite, React, React Three Fiber, GSAP, Tailwind CSS, Hono, dan SQLite bawaan Node
 
 ## Mengubah isi
 
-Semua nama, tanggal, lokasi, cerita, rekening, foto, dan musik ada di `src/wedding.ts`.
+Semua nama, tanggal, lokasi, doa, galeri, rekening, foto, dan musik ada di `src/wedding.ts`.
 Taruh foto dan musik di `public/`. Jika `music` dikosongkan, situs memainkan aransemen saksofon "Canon in D"
 karya Pachelbel (bebas hak cipta) dari `src/music.ts`. Gambar pratinjau WhatsApp: `public/og.jpg` (1200x630).
 
@@ -39,8 +39,9 @@ diperlukan untuk mengolah ulang dengan `npm run aset`.
 ## Foto
 
 Foto contoh di `public/foto/` berasal dari Unsplash ([Unsplash License](https://unsplash.com/license)):
-mempelai oleh [Bibek Thakuri](https://unsplash.com/@bibekthakuri) dan [Rizky Motion](https://unsplash.com/@rizky_motion), kopi oleh [Marcos Paulo Prado](https://unsplash.com/@marcospradobr),
-gunung oleh [Fahrul Razi](https://unsplash.com/@mfrazi), cincin oleh [Daniel Gutko](https://unsplash.com/@whatsupitsdan).
+mempelai oleh [Bibek Thakuri](https://unsplash.com/@bibekthakuri) dan [Rizky Motion](https://unsplash.com/@rizky_motion); galeri oleh [Jeremy Wong](https://unsplash.com/@jeremywongweddings),
+[Vidit Goswami](https://unsplash.com/@viditgoswami), [aranprime](https://unsplash.com/@aranprime), [Volodymyr Lymariev](https://unsplash.com/@vlmrv),
+[Duong Ngan](https://unsplash.com/@nganduong93), dan [Vows on the Move](https://unsplash.com/@vowsonthemove).
 Kode QRIS-nya hanya contoh dan tidak bisa dipakai membayar.
 
 ## Musik
